@@ -1,0 +1,113 @@
+﻿
+
+ Deploying Memory Container to avoid OOM/LMK on UMA Architecture based ARM/X86 Multi-core (32bit/64bit)
+
+ The Logical Memory Container of OS level on UMA Architecture based ARM/X86 Multi-core (32bit/64bit)
+
+ NUMA awareness Memory Container on UMA Architecture based ARM/X86 Multi-core (32bit/64bit)
+ ========================================================================================
+
+
+ * Test : sparse model , 32bit linux 3.x.x kernel, 
+ * booting option : numa=fake=4  (for numa emulation on uma archtiecture)
+ * booting fail messaage info
+
+
+
+
+--------------------------------------------------------------------------
+
+Starting up ...
+Probing EDD (edd=off to disable) ... ok
+  
+Decompressing Linux ... Parsing ELF... done.
+Booting the kernel.
+  . . . Below omission . . . 
+
+
+
+--------------------------------------------------------------------------
+tester Geunsik Lim
+model  Lenovo E20 laptop 
+CPU    intel core i3-2357M cpu @1.3ghz
+MEM    4G
+kernel  3.2.9
+dist   ubuntu 10.04.2 LTS(32bit)
+model  sparse model
+result  booting fail
+
+----------------
+tester Geunsik Lim
+model  Foxcon 
+CPU    intel quadcore q9400 @2.6ghz
+MEM    2.5G
+kernel  3.2.9
+dist   centos 6 (32bit)
+model  sparse model
+result  booting fail
+
+
+-----------------
+tester Geunsik Lim
+model  HP Pavilion Elite HPE (HPE-590KR)
+CPU    Intel(R) Core(TM) i7-2600 CPU @ 3.40GHz
+MEM    4G
+kernel  3.2.9
+dist   centos 6 (32bit)
+model  sparse model
+result  booting SUCCESS
+
+-------------------
+
+tester Jaryong Seo
+model  ATOM netbook
+CPU    intel atom 1.6ghz
+MEM    XG
+kernel  3.2.9
+dist   X (32bit)
+model  sparse model 
+result  booting  ok(but, numa 미지원 H/W이라고 경고메세지 뜨고, 정상부팅후 numa 동작은 안됨.)
+
+
+-------------
+
+tester Jaryong Seo
+model  Foxcon 
+CPU    AMD 5600+
+MEM    4G
+kernel  3.2.9
+dist   centos 6 (32bit)
+model  sparse model
+result  booting SUCCESS
+
+
+[root@dev linux-lkml-compile]# cat /boot/config-3.2.9-no1.linux  | grep SPARSEMEM
+CONFIG_ARCH_SPARSEMEM_ENABLE=y
+CONFIG_SPARSEMEM_MANUAL=y
+CONFIG_SPARSEMEM=y
+CONFIG_SPARSEMEM_STATIC=
+
+[root@dev linux-lkml-compile]# cat /boot/config-3.2.9-no1.linux  | grep NODES_SHIFT
+CONFIG_NODES_SHIFT=8
+
+
+
+[root@dev linux-lkml-compile]# cat ./.config | grep NUMA
+CONFIG_X86_NUMAQ=y * 
+CONFIG_X86_SUMMIT_NUMA=y
+CONFIG_NUMA=y
+CONFIG_NUMA_EMU=y
+CONFIG_USE_PERCPU_NUMA_NODE_ID=y
+CONFIG_ACPI_NUMA=y * 
+
+
+
+-----------------
+
+
+
+
+-------------
+
+
+END.

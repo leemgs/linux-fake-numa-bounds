@@ -1,0 +1,281 @@
+{
+  "session": "3.2.9 32-bit NUMA emulation, AMD 5600+",
+  "kernel_string": "Linux localhost.localdomain 3.2.9-no1.linux #1 SMP Sat Mar 3 16:37:40 KST 2012 i686 i686 i386 GNU/Linux",
+  "kernel_release": "3.2.9-no1.linux",
+  "arch": "x86_32 (i686)",
+  "cpu_model": "AMD 5600+ (2 logical CPUs visible in numactl)",
+  "numactl": {
+    "nodes": [
+      {
+        "id": 0,
+        "cpus": [
+          "0",
+          "1"
+        ],
+        "size_mb": 511,
+        "free_mb": 180
+      },
+      {
+        "id": 1,
+        "cpus": [
+          "0",
+          "1"
+        ],
+        "size_mb": 512,
+        "free_mb": 457
+      },
+      {
+        "id": 2,
+        "cpus": [
+          "0",
+          "1"
+        ],
+        "size_mb": 512,
+        "free_mb": 509
+      },
+      {
+        "id": 3,
+        "cpus": [
+          "0",
+          "1"
+        ],
+        "size_mb": 512,
+        "free_mb": 509
+      },
+      {
+        "id": 4,
+        "cpus": [
+          "0",
+          "1"
+        ],
+        "size_mb": 512,
+        "free_mb": 509
+      },
+      {
+        "id": 5,
+        "cpus": [
+          "0",
+          "1"
+        ],
+        "size_mb": 512,
+        "free_mb": 508
+      },
+      {
+        "id": 6,
+        "cpus": [
+          "0",
+          "1"
+        ],
+        "size_mb": 511,
+        "free_mb": 254
+      },
+      {
+        "id": 7,
+        "cpus": [
+          "0",
+          "1"
+        ],
+        "size_mb": 512,
+        "free_mb": 762
+      }
+    ],
+    "distances": {
+      "0": [
+        10,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+      ],
+      "1": [
+        20,
+        10,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+      ],
+      "2": [
+        20,
+        20,
+        10,
+        20,
+        20,
+        20,
+        20,
+        20
+      ],
+      "3": [
+        20,
+        20,
+        20,
+        10,
+        20,
+        20,
+        20,
+        20
+      ],
+      "4": [
+        20,
+        20,
+        20,
+        20,
+        10,
+        20,
+        20,
+        20
+      ],
+      "5": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        10,
+        20,
+        20
+      ],
+      "6": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        10,
+        20
+      ],
+      "7": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        10
+      ]
+    }
+  },
+  "numastat": {
+    "numa_hit": {
+      "0": 1522328,
+      "1": 560,
+      "2": 404,
+      "3": 407,
+      "4": 411,
+      "5": 408,
+      "6": 407,
+      "7": 403
+    },
+    "numa_miss": {
+      "0": 0,
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+      "6": 0,
+      "7": 0
+    },
+    "numa_foreign": {
+      "0": 0,
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+      "6": 0,
+      "7": 0
+    },
+    "interleave_hit": {
+      "0": 500,
+      "1": 408,
+      "2": 404,
+      "3": 407,
+      "4": 411,
+      "5": 408,
+      "6": 407,
+      "7": 403
+    },
+    "local_node": {
+      "0": 1522328,
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+      "6": 0,
+      "7": 0
+    },
+    "other_node": {
+      "0": 0,
+      "1": 560,
+      "2": 404,
+      "3": 407,
+      "4": 411,
+      "5": 408,
+      "6": 407,
+      "7": 403
+    }
+  },
+  "meminfo": {
+    "MemTotal": 4117504,
+    "MemFree": 3780656,
+    "Buffers": 51456,
+    "Cached": 207160,
+    "SwapCached": 0,
+    "Active": 121596,
+    "Inactive": 152040,
+    "Active(anon)": 15720,
+    "Inactive(anon)": 40,
+    "Active(file)": 105876,
+    "Inactive(file)": 152000,
+    "Unevictable": 0,
+    "Mlocked": 0,
+    "HighTotal": 3272648,
+    "HighFree": 3266568,
+    "LowTotal": 844856,
+    "LowFree": 514088,
+    "SwapTotal": 1959924,
+    "SwapFree": 1959924,
+    "Dirty": 40,
+    "Writeback": 0,
+    "AnonPages": 14960,
+    "Mapped": 13376,
+    "Shmem": 776,
+    "Slab": 26020,
+    "SReclaimable": 18332,
+    "SUnreclaim": 7688,
+    "KernelStack": 1528,
+    "PageTables": 1212,
+    "NFS_Unstable": 0,
+    "Bounce": 0,
+    "WritebackTmp": 0,
+    "CommitLimit": 4018676,
+    "Committed_AS": 85868,
+    "VmallocTotal": 122880,
+    "VmallocUsed": 23728,
+    "VmallocChunk": 40756,
+    "AnonHugePages": 0,
+    "Hugepagesize": 2048,
+    "DirectMap4k": 8184,
+    "DirectMap2M": 899072
+  },
+  "config_grep_NUMA": [
+    "CONFIG_X86_NUMAQ=y",
+    "CONFIG_X86_SUMMIT_NUMA=y",
+    "CONFIG_NUMA=y",
+    "CONFIG_NUMA_EMU=y",
+    "CONFIG_USE_PERCPU_NUMA_NODE_ID=y",
+    "CONFIG_ACPI_NUMA=y"
+  ],
+  "note_source": "evidence/runtime/*.txt",
+  "session_bits": 32,
+  "nr_nodes": 8
+}

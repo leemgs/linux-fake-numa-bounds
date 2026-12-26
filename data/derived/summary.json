@@ -1,0 +1,386 @@
+{
+  "boot_matrix_rows": 15,
+  "boot_matrix_dates": [
+    "2012-03-06",
+    "2012-03-07",
+    "2012-04-02"
+  ],
+  "boot_outcomes_by_date": {
+    "2012-03-06": [
+      {
+        "machine": "Lenovo E20 laptop",
+        "cpu": "intel core i3-2357M cpu @1.3ghz",
+        "outcome": "fail",
+        "result_raw": "booting fail"
+      },
+      {
+        "machine": "Foxcon",
+        "cpu": "intel quadcore q9400 @2.6ghz",
+        "outcome": "fail",
+        "result_raw": "booting fail"
+      },
+      {
+        "machine": "HP Pavilion Elite HPE (HPE-590KR)",
+        "cpu": "Intel(R) Core(TM) i7-2600 CPU @ 3.40GHz",
+        "outcome": "success",
+        "result_raw": "booting SUCCESS"
+      },
+      {
+        "machine": "ATOM netbook",
+        "cpu": "intel atom 1.6ghz",
+        "outcome": "boot_no_numa",
+        "result_raw": "booting ok(but, numa 미지원 H/W이라고 경고메세지 뜨고, 정상부팅후 numa 동작은 안됨.)"
+      },
+      {
+        "machine": "Foxcon",
+        "cpu": "AMD 5600+",
+        "outcome": "success",
+        "result_raw": "booting SUCCESS"
+      }
+    ],
+    "2012-03-07": [
+      {
+        "machine": "Lenovo E20 laptop",
+        "cpu": "intel core i3-2357M cpu @1.3ghz",
+        "outcome": "fail",
+        "result_raw": "booting fail"
+      },
+      {
+        "machine": "Foxcon",
+        "cpu": "intel quadcore q9400 @2.6ghz",
+        "outcome": "fail",
+        "result_raw": "booting fail"
+      },
+      {
+        "machine": "HP Pavilion Elite HPE (HPE-590KR)",
+        "cpu": "Intel(R) Core(TM) i7-2600 CPU @ 3.40GHz",
+        "outcome": "success",
+        "result_raw": "booting SUCCESS"
+      },
+      {
+        "machine": "ATOM netbook",
+        "cpu": "intel atom 1.6ghz",
+        "outcome": "boot_no_numa",
+        "result_raw": "booting ok(but, numa 미지원 H/W이라고 경고메세지 뜨고, 정상부팅후 numa 동작은 안됨.)"
+      },
+      {
+        "machine": "Foxcon",
+        "cpu": "AMD 5600+",
+        "outcome": "success",
+        "result_raw": "booting SUCCESS"
+      }
+    ],
+    "2012-04-02": [
+      {
+        "machine": "Lenovo E20 laptop",
+        "cpu": "intel core i3-2357M cpu @1.3ghz",
+        "outcome": "fail",
+        "result_raw": "booting --> fail"
+      },
+      {
+        "machine": "Foxcon",
+        "cpu": "intel quadcore q9400 @2.6ghz",
+        "outcome": "fail",
+        "result_raw": "booting --> fail"
+      },
+      {
+        "machine": "HP Pavilion Elite HPE (HPE-590KR)",
+        "cpu": "Intel(R) Core(TM) i7-2600 CPU @ 3.40GHz",
+        "outcome": "success_device_issue",
+        "result_raw": "booting --> SUCCESS (but, devices들이 정상적으로 잡히지 않음. )"
+      },
+      {
+        "machine": "ATOM netbook",
+        "cpu": "intel atom 1.6ghz",
+        "outcome": "boot_no_numa",
+        "result_raw": "booting --> ok (but, numa 미지원 H/W이라고 경고메세지 뜨고, 정상부팅후 numa 동작은 안됨.)"
+      },
+      {
+        "machine": "Foxcon",
+        "cpu": "AMD 5600+",
+        "outcome": "success",
+        "result_raw": "booting --> SUCCESS"
+      }
+    ]
+  },
+  "i7_2600_32bit": {
+    "max_addr_mb": 8952,
+    "node_spans_mb": [
+      832,
+      832,
+      832,
+      6456
+    ],
+    "node_span_total_mb": 8952,
+    "numactl_sizes_mb": [],
+    "numactl_sizes_total_mb": 0,
+    "memtotal_kb": 3282192,
+    "hightotal_kb": 2474932,
+    "lowtotal_kb": 807260,
+    "cpus_per_node": [],
+    "distance_rows": {},
+    "numastat": {
+      "nodes": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "numa_hit": {
+        "0": 421423,
+        "1": 167376,
+        "2": 94684,
+        "3": 92237
+      },
+      "numa_miss": {
+        "0": 0,
+        "1": 25193,
+        "2": 0,
+        "3": 0
+      },
+      "numa_foreign": {
+        "0": 25200,
+        "1": 0,
+        "2": 0,
+        "3": 0
+      },
+      "local_node": {
+        "0": 345939,
+        "1": 166326,
+        "2": 93873,
+        "3": 91426
+      },
+      "other_node": {
+        "0": 75484,
+        "1": 26243,
+        "2": 811,
+        "3": 811
+      },
+      "interleave_hit": {
+        "0": 975,
+        "1": 806,
+        "2": 807,
+        "3": 807
+      },
+      "total_numa_hit": 775720,
+      "total_numa_miss": 25193,
+      "total_allocations_local_plus_other": 800913,
+      "node0_hit_share_pct": 54.327,
+      "node0_alloc_share_pct": 52.618,
+      "miss_rate_pct": 3.146,
+      "total_interleave_hit": 3395
+    }
+  },
+  "amd5600_32bit": {
+    "node_sizes_mb": [
+      511,
+      512,
+      512,
+      512,
+      512,
+      512,
+      511,
+      512
+    ],
+    "node_free_mb": [
+      180,
+      457,
+      509,
+      509,
+      509,
+      508,
+      254,
+      762
+    ],
+    "cpus_per_node": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "distance_rows": {
+      "0": [
+        10,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+      ],
+      "1": [
+        20,
+        10,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+      ],
+      "2": [
+        20,
+        20,
+        10,
+        20,
+        20,
+        20,
+        20,
+        20
+      ],
+      "3": [
+        20,
+        20,
+        20,
+        10,
+        20,
+        20,
+        20,
+        20
+      ],
+      "4": [
+        20,
+        20,
+        20,
+        20,
+        10,
+        20,
+        20,
+        20
+      ],
+      "5": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        10,
+        20,
+        20
+      ],
+      "6": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        10,
+        20
+      ],
+      "7": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        10
+      ]
+    },
+    "memtotal_kb": 4117504,
+    "hightotal_kb": 3272648,
+    "lowtotal_kb": 844856,
+    "numastat": {
+      "nodes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "numa_hit": {
+        "0": 1522328,
+        "1": 560,
+        "2": 404,
+        "3": 407,
+        "4": 411,
+        "5": 408,
+        "6": 407,
+        "7": 403
+      },
+      "numa_miss": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0,
+        "7": 0
+      },
+      "numa_foreign": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0,
+        "7": 0
+      },
+      "local_node": {
+        "0": 1522328,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0,
+        "7": 0
+      },
+      "other_node": {
+        "0": 0,
+        "1": 560,
+        "2": 404,
+        "3": 407,
+        "4": 411,
+        "5": 408,
+        "6": 407,
+        "7": 403
+      },
+      "interleave_hit": {
+        "0": 500,
+        "1": 408,
+        "2": 404,
+        "3": 407,
+        "4": 411,
+        "5": 408,
+        "6": 407,
+        "7": 403
+      },
+      "total_numa_hit": 1525328,
+      "total_numa_miss": 0,
+      "total_allocations_local_plus_other": 1525328,
+      "node0_hit_share_pct": 99.803,
+      "node0_alloc_share_pct": 99.803,
+      "miss_rate_pct": 0.0,
+      "total_interleave_hit": 3348
+    }
+  },
+  "i7_2600_64bit": {
+    "max_addr_mb": 8952,
+    "node_spans_mb": [
+      2048,
+      2816,
+      2048,
+      2040
+    ],
+    "node_span_total_mb": 8952,
+    "printed_mb": [
+      2048,
+      2816,
+      2048,
+      2040
+    ]
+  }
+}

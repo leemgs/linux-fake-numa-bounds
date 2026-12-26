@@ -1,0 +1,35 @@
+{
+  "source_image": "numa-64bit-success-node-4.jpg",
+  "source_image_sha256": "deeeb44cb3ce8a661b9bbf35e3a9aa40a3a7a834fd9205d11252a6234fdfb8ed",
+  "dummy_line": "Faking a node at 0000000000000000-000000022f800000",
+  "faking": [
+    {
+      "node": 0,
+      "start": 0,
+      "end": 2147483648,
+      "printed_mb": 2048
+    },
+    {
+      "node": 1,
+      "start": 2147483648,
+      "end": 5100273664,
+      "printed_mb": 2816
+    },
+    {
+      "node": 2,
+      "start": 5100273664,
+      "end": 7247757312,
+      "printed_mb": 2048
+    },
+    {
+      "node": 3,
+      "start": 7247757312,
+      "end": 9386852352,
+      "printed_mb": 2040
+    }
+  ],
+  "session": "3.3-rc2 64-bit numa=fake=4 (CentOS 6, /dev/sdb2 root, root prompt '[root@localhost /]# dmesg | grep Faking')",
+  "transcription_note": "Hex ranges and MB figures read from the photographed console; the last span 0x1b0000000-0x22f800000 equals 2040 MiB, matching the printed (2040MB) value in the photo.",
+  "max_addr_hex": "22f800000",
+  "max_addr_mb": 8952
+}

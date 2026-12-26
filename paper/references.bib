@@ -1,0 +1,90 @@
+@inproceedings{bligh2004linux,
+  author    = {Martin J. Bligh and Matt Dobson and Darren Hart and Gerrit Huizenga},
+  title     = {Linux on {NUMA} Systems},
+  booktitle = {Proc. Ottawa Linux Symposium (OLS)},
+  year      = {2004},
+  pages     = {89--102}
+}
+
+@techreport{kleen2004numa,
+  author      = {Andi Kleen},
+  title       = {A {NUMA} {API} for {Linux}},
+  institution = {SUSE Labs},
+  year        = {2004},
+  month       = aug,
+  url         = {http://halobates.de/numaapi3.pdf}
+}
+
+@techreport{lameter2006local,
+  author      = {Christoph Lameter},
+  title       = {Local and Remote Memory: Memory in a {Linux/NUMA} System},
+  institution = {Silicon Graphics, Inc.},
+  year        = {2006},
+  month       = jun
+}
+
+@inproceedings{majo2011memory,
+  author    = {Zolt\'{a}n Maj\'{o} and Thomas R. Gross},
+  title     = {Memory Management in {NUMA} Multicore Systems: Trapped Between Cache Contention and Interconnect Overhead},
+  booktitle = {Proc. 10th Int. Symp. Memory Management (ISMM)},
+  year      = {2011},
+  pages     = {11--20},
+  doi       = {10.1145/1993478.1993481}
+}
+
+@inproceedings{blagodurov2011case,
+  author    = {Sergey Blagodurov and Sergey Zhuravlev and Mohammad Dashti and Alexandra Fedorova},
+  title     = {A Case for {NUMA-aware} Contention Management on Multicore Systems},
+  booktitle = {Proc. USENIX Annual Technical Conf. (ATC)},
+  year      = {2011}
+}
+
+@inproceedings{blagodurov2011user,
+  author    = {Sergey Blagodurov and Alexandra Fedorova},
+  title     = {User-level Scheduling on {NUMA} Multicore Systems under {Linux}},
+  booktitle = {Proc. Ottawa Linux Symposium (OLS)},
+  year      = {2011},
+  pages     = {81--92}
+}
+
+@misc{heo2011enable,
+  author       = {Tejun Heo},
+  title        = {x86, {NUMA}: Enable Emulation on 32bit Too},
+  howpublished = {Linux kernel commit 1b7e03ef7570 (merged in v3.0)},
+  year         = {2011},
+  month        = apr,
+  note         = {Part of the patchset ``x86, NUMA: Unify 32 and 64bit NUMA initialization''}
+}
+
+@misc{rientjes2012fakenuma,
+  author       = {David Rientjes},
+  title        = {Using {numa=fake} and {CPUSets} for Resource Management},
+  howpublished = {Linux kernel documentation, \url{Documentation/x86/x86_64/fake-numa-for-cpusets.txt}},
+  year         = {2012},
+  note         = {Archived snapshot of the Linux 3.3 documentation in the study folder}
+}
+
+@misc{corbet2012autonuma,
+  author       = {Jonathan Corbet},
+  title        = {{AutoNUMA}: The Other Approach to {NUMA} Scheduling},
+  howpublished = {LWN.net},
+  year         = {2012},
+  month        = mar,
+  url          = {https://lwn.net/Articles/488709/}
+}
+
+@misc{linux33,
+  author       = {{Linux Kernel Community}},
+  title        = {Linux Kernel Source Tree, v3.3-rc2: \texttt{arch/x86/mm/numa.c}, \texttt{numa\_32.c}, \texttt{numa\_64.c}, \texttt{numa\_emulation.c}, \texttt{numa\_internal.h}},
+  howpublished = {Archived source snapshot in the 2012 study folder},
+  year         = {2012}
+}
+
+@misc{wang2024numa,
+  author       = {Rongwei Wang and others},
+  title        = {numa: Introduce {NUMA} Emulation for Generic Arch},
+  howpublished = {Linux Kernel Mailing List (LKML) patch series},
+  year         = {2024},
+  month        = feb,
+  url          = {https://lkml.indiana.edu/2402.2/04864.html}
+}

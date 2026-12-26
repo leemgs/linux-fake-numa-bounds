@@ -1,0 +1,297 @@
+{
+  "constants": {
+    "FAKE_NODE_MIN_SIZE_mb": 32,
+    "DMA32_END_gib": 4,
+    "LOCAL_DISTANCE": 10,
+    "REMOTE_DISTANCE": 20
+  },
+  "cases": [
+    {
+      "case": "A: 32-bit 3.3.0-rc2 i7-2600 numa=fake=4",
+      "inputs": {
+        "max_addr": "0x22f800000",
+        "present_ranges": [
+          "0x0-0xcff00000"
+        ],
+        "present_mb": 3327,
+        "hole_mb": 5625,
+        "nr_nodes": 4,
+        "max_numnodes_2_pow_nodes_shift": 16
+      },
+      "expected_boundaries_from_archive": [
+        [
+          0,
+          872415232
+        ],
+        [
+          872415232,
+          1744830464
+        ],
+        [
+          1744830464,
+          2617245696
+        ],
+        [
+          2617245696,
+          9386852352
+        ]
+      ],
+      "expected_spans_mb": [
+        832,
+        832,
+        832,
+        6456
+      ],
+      "predicted_spans_mb": [
+        832,
+        832,
+        832,
+        6456
+      ],
+      "predicted_boundaries": [
+        [
+          0,
+          872415232
+        ],
+        [
+          872415232,
+          1744830464
+        ],
+        [
+          1744830464,
+          2617245696
+        ],
+        [
+          2617245696,
+          9386852352
+        ]
+      ],
+      "boundaries_match_exactly": true,
+      "low_top_mb_scan_that_matches": {
+        "min": 3296,
+        "max": 3359,
+        "count": 64
+      },
+      "notes": [
+        "usable=3327 MiB, raw_size=831 MiB, aligned_size=800 MiB, big_nodes=3"
+      ]
+    },
+    {
+      "case": "B: 64-bit 3.3-rc2 i7-2600 numa=fake=4",
+      "inputs": {
+        "max_addr": "0x22f800000",
+        "present_ranges": [
+          "0x0-0xcff00000",
+          "0x100000000-0x22f800000"
+        ],
+        "present_mb": 8183,
+        "hole_mb": 769,
+        "nr_nodes": 4,
+        "max_numnodes_2_pow_nodes_shift": 8
+      },
+      "expected_boundaries_from_archive": [
+        [
+          0,
+          2147483648
+        ],
+        [
+          2147483648,
+          5100273664
+        ],
+        [
+          5100273664,
+          7247757312
+        ],
+        [
+          7247757312,
+          9386852352
+        ]
+      ],
+      "expected_spans_mb": [
+        2048,
+        2816,
+        2048,
+        2040
+      ],
+      "predicted_spans_mb": [
+        2048,
+        2816,
+        2048,
+        2040
+      ],
+      "predicted_boundaries": [
+        [
+          0,
+          2147483648
+        ],
+        [
+          2147483648,
+          5100273664
+        ],
+        [
+          5100273664,
+          7247757312
+        ],
+        [
+          7247757312,
+          9386852352
+        ]
+      ],
+      "boundaries_match_exactly": true,
+      "low_top_mb_scan_that_matches": {
+        "min": 3304,
+        "max": 3327,
+        "count": 24
+      },
+      "notes": [
+        "usable=8183 MiB, raw_size=2045 MiB, aligned_size=2016 MiB, big_nodes=3"
+      ]
+    },
+    {
+      "case": "C: 32-bit 3.2.9 AMD 5600+ numa=fake=8 (consistency check)",
+      "inputs": {
+        "max_addr": "0x100000000",
+        "present_ranges": [
+          "0x0-0x100000000"
+        ],
+        "present_mb": 4096,
+        "hole_mb": 0,
+        "nr_nodes": 8,
+        "max_numnodes_2_pow_nodes_shift": 16
+      },
+      "archived_numactl_node_sizes_mb": [
+        511,
+        512,
+        512,
+        512,
+        512,
+        512,
+        511,
+        512
+      ],
+      "predicted_spans_mb": [
+        512,
+        512,
+        512,
+        512,
+        512,
+        512,
+        512,
+        512
+      ],
+      "predicted_equal_split_mb": true,
+      "note": "numactl reports 511-512 MB per node (usable pages after firmware reservations); the replay predicts 8 equal 512 MiB spans for a flat 4 GiB map. Span boundaries are not archived for this run.",
+      "notes": [
+        "usable=4096 MiB, raw_size=512 MiB, aligned_size=512 MiB, big_nodes=0"
+      ]
+    }
+  ],
+  "distance_transform_4node_uma": [
+    [
+      10,
+      10,
+      10,
+      10
+    ],
+    [
+      10,
+      10,
+      10,
+      10
+    ],
+    [
+      10,
+      10,
+      10,
+      10
+    ],
+    [
+      10,
+      10,
+      10,
+      10
+    ]
+  ],
+  "distance_transform_8node_uma": [
+    [
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10
+    ],
+    [
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10
+    ],
+    [
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10
+    ],
+    [
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10
+    ],
+    [
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10
+    ],
+    [
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10
+    ],
+    [
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10
+    ],
+    [
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10
+    ]
+  ]
+}

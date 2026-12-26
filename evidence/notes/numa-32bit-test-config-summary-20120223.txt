@@ -1,0 +1,143 @@
+
+
+
+자룡님 첨부된 파일은 Linux 3.3.0-rc2 소스에 적용한 
+커널 환경파일입니다. 
+
+첨부된 환경파일로 32bit Numa Emulation이 정상적으로
+동작함을 확인하였습니다. 
+
+3.2.7 커널소스에 제가 지금 첨부한 환경파일로 한번 사용해보시기 바랍니다. 
+
+[root@ns config-file-linux-3]# cat ./config-3.3.rc2-32bit-numa-emulator-20120223  | grep NUMA
+CONFIG_X86_NUMAQ=y
+CONFIG_X86_SUMMIT_NUMA=y
+CONFIG_NUMA=y
+CONFIG_NUMA_EMU=y
+CONFIG_USE_PERCPU_NUMA_NODE_ID=y
+CONFIG_ACPI_NUMA=y
+[root@ns config-file-linux-3]# 
+
+
+[root@ns config-file-linux-3]# cat ./config-3.3.rc2-32bit-numa-emulator-20120223  | grep NODES_SHIFT
+CONFIG_NODES_SHIFT=4
+
+
+
+[invain@dev ~]$ 
+[invain@dev ~]$ dmesg | grep Faking
+Faking a node at 0000000000000000-000000022f800000
+Faking node 0 at 0000000000000000-0000000034000000 (832MB)
+Faking node 1 at 0000000034000000-0000000068000000 (832MB)
+Faking node 2 at 0000000068000000-000000009c000000 (832MB)
+Faking node 3 at 000000009c000000-000000022f800000 (6456MB)
+[invain@dev ~]$ 
+[invain@dev config-file-linux-3]$ numactl  --hardware
+available: 4 nodes (0-3)
+node 0 cpus: 0 1 2 3 4 5 6 7
+node 0 size: 831 MB
+node 0 free: 54 MB
+node 1 cpus: 0 1 2 3 4 5 6 7
+node 1 size: 832 MB
+node 1 free: 612 MB
+node 2 cpus: 0 1 2 3 4 5 6 7
+node 2 size: 832 MB
+node 2 free: 736 MB
+node 3 cpus: 0 1 2 3 4 5 6 7
+node 3 size: 822 MB
+node 3 free: 751 MB
+node distances:
+node   0   1   2   3 
+  0:  10  10  10  10 
+  1:  10  10  10  10 
+  2:  10  10  10  10 
+  3:  10  10  10  10 
+[invain@dev config-file-linux-3]$
+[invain@dev config-file-linux-3]$ numastat
+                           node0           node1           node2
+numa_hit                  421423          167376           94684
+numa_miss                      0           25193               0
+numa_foreign               25200               0               0
+interleave_hit               975             806             807
+local_node                345939          166326           93873
+other_node                 75484           26243             811
+
+                           node3
+numa_hit                   92237
+numa_miss                      0
+numa_foreign                   0
+interleave_hit               807
+local_node                 91426
+other_node                   811
+
+
+[invain@dev ~]$ uname -a
+Linux dev.invain.pe.kr 3.3.0-rc2-00172-g23783f8-dirty #1 SMP Thu Feb 23 15:59:11 KST 2012 i686 i686 i386 GNU/Linux
+[invain@dev ~]$ 
+[invain@dev ~]$ free
+             total       used       free     shared    buffers     cached
+Mem:       3282192     730684    2551508          0      16672     393308
+-/+ buffers/cache:     320704    2961488
+Swap:      5119996          0    5119996
+[invain@dev ~]$ 
+[invain@dev ~]$ 
+[invain@dev ~]$ 
+[invain@dev ~]$ 
+[invain@dev ~]$ cat /proc/meminfo 
+MemTotal:        3282192 kB
+MemFree:         2711284 kB
+Buffers:           15476 kB
+Cached:           276036 kB
+SwapCached:            0 kB
+Active:           261188 kB
+Inactive:         224352 kB
+Active(anon):     194288 kB
+Inactive(anon):     8080 kB
+Active(file):      66900 kB
+Inactive(file):   216272 kB
+Unevictable:           0 kB
+Mlocked:               0 kB
+HighTotal:       2474932 kB
+HighFree:        2325836 kB
+LowTotal:         807260 kB
+LowFree:          385448 kB
+SwapTotal:       5119996 kB
+SwapFree:        5119996 kB
+Dirty:               148 kB
+Writeback:             0 kB
+AnonPages:        194068 kB
+Mapped:            68672 kB
+Shmem:              8380 kB
+Slab:              30120 kB
+SReclaimable:      13424 kB
+SUnreclaim:        16696 kB
+KernelStack:        2248 kB
+PageTables:         5648 kB
+NFS_Unstable:          0 kB
+Bounce:                0 kB
+WritebackTmp:          0 kB
+CommitLimit:     6761092 kB
+Committed_AS:     594352 kB
+VmallocTotal:     122880 kB
+VmallocUsed:       85800 kB
+VmallocChunk:      20840 kB
+AnonHugePages:     40960 kB
+HugePages_Total:       0
+HugePages_Free:        0
+HugePages_Rsvd:        0
+HugePages_Surp:        0
+Hugepagesize:       2048 kB
+DirectMap4k:        8184 kB
+DirectMap2M:      899072 kB
+[invain@dev ~]$ 
+[invain@dev config-file-linux-3]$ cat /proc/cpuinfo  | grep CPU
+model name	: Intel(R) Core(TM) i7-2600 CPU @ 3.40GHz
+model name	: Intel(R) Core(TM) i7-2600 CPU @ 3.40GHz
+model name	: Intel(R) Core(TM) i7-2600 CPU @ 3.40GHz
+model name	: Intel(R) Core(TM) i7-2600 CPU @ 3.40GHz
+model name	: Intel(R) Core(TM) i7-2600 CPU @ 3.40GHz
+model name	: Intel(R) Core(TM) i7-2600 CPU @ 3.40GHz
+model name	: Intel(R) Core(TM) i7-2600 CPU @ 3.40GHz
+model name	: Intel(R) Core(TM) i7-2600 CPU @ 3.40GHz
+[invain@dev config-file-linux-3]$ 
+

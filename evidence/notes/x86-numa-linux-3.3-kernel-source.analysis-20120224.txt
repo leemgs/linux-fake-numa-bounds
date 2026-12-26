@@ -1,0 +1,69 @@
+./x86/include/asm/numa.h:#endif /* CONFIG_NUMA_EMU */
+./x86/mm/Makefile:obj-$(CONFIG_NUMA_EMU)		+= numa_emulation.o
+./x86/mm/numa.c:#ifdef CONFIG_NUMA_EMU
+./x86/mm/numa.c:# ifndef CONFIG_NUMA_EMU
+./x86/mm/numa.c:# endif	/* !CONFIG_NUMA_EMU */
+./x86/mm/numa.c:# ifndef CONFIG_NUMA_EMU
+./x86/mm/numa.c:# endif	/* !CONFIG_NUMA_EMU */
+./x86/mm/numa_internal.h:#ifdef CONFIG_NUMA_EMU
+./x86/Kconfig:config NUMA_EMU
+[invain@ns arch]$ 
+==============================
+
+[invain@ns x86]$ grep -R "numa_emulation" ./*
+./mm/numa_emulation.c: * numa_emulation - Emulate NUMA nodes
+./mm/numa_emulation.c:void __init numa_emulation(struct numa_meminfo *numa_meminfo, int numa_dist_cnt)
+./mm/Makefile:obj-$(CONFIG_NUMA_EMU)		+= numa_emulation.o
+./mm/numa.c:	numa_emulation(&numa_meminfo, numa_distance_cnt);
+./mm/numa_internal.h:void __init numa_emulation(struct numa_meminfo *numa_meminfo,
+./mm/numa_internal.h:static inline void numa_emulation(struct numa_meminfo *numa_meminfo,
+[invain@ns x86]$ 
+
+
+==============================
+  for NUMA EMULATION
+  ┌─────── Memory Model: Discontiguous Memory(* for 32bit)───────┐
+  │ CONFIG_DISCONTIGMEM_MANUAL:                                  │  
+  │ This option provides enhanced support for discontiguous      │  
+  │ memory systems, over FLATMEM.  These systems have holes      │  
+  │ in their physical address spaces, and this option provides   │  
+  │ more efficient handling of these holes.  However, the vast   │  
+  │ majority of hardware has quite flat address spaces, and      │  
+  │ can have degraded performance from the extra overhead that   │  
+  │ this option imposes.                                         │  
+  │ Many NUMA configurations will have this as the only option.  │  
+  │ If unsure, choose "Flat Memory" over this option.            │  
+  │ Symbol: DISCONTIGMEM_MANUAL [=y]                             │  
+  │ Type  : boolean                                              │  
+  │ Prompt: Discontiguous Memory                                 │  
+  │   Defined at mm/Kconfig:31                                   │  
+  │   Depends on: <choice> && ARCH_DISCONTIGMEM_ENABLE [=y]      │  
+  │   Location:                                                  │  
+  │     -> Processor type and features                           │  
+  │       -> Memory model (<choice> [=y])                        │
+    ─────────────────────────────────────-----------------------──
+
+
+  ┌─────────────── Memory Model: Sparse Memory ─(* for 64bit : only)────┐
+  │ CONFIG_SPARSEMEM_MANUAL:                                            │  
+  │ This will be the only option for some systems, including            │  
+  │ memory hotplug systems.  This is normal.                            │  
+  │ For many other systems, this will be an alternative to              │  
+  │ "Discontiguous Memory".  This option provides some potential        │  
+  │ performance benefits, along with decreased code complexity,         │  
+  │ but it is newer, and more experimental.                             │  
+  │ If unsure, choose "Discontiguous Memory" or "Flat Memory"           │  
+  │ over this option.                                                   │  
+  │ Symbol: SPARSEMEM_MANUAL [=n]                                       │  
+  │ Type  : boolean                                                     │  
+  │ Prompt: Sparse Memory                                               │  
+  │   Defined at mm/Kconfig:47                                          │  
+  │   Depends on: <choice> && ARCH_SPARSEMEM_ENABLE [=y]                │  
+  │   Location:                                                         │  
+  │     -> Processor type and features                                  │  
+  │       -> Memory model (<choice> [=y])                               │  
+  │───────────────────────────────────────────---------------------------
+
+
+
+END.

@@ -1,0 +1,124 @@
+{
+  "session": "3.3.0-rc2 32-bit NUMA emulation, Intel i7-2600",
+  "kernel_string": "Linux dev.invain.pe.kr 3.3.0-rc2-00172-g23783f8-dirty #1 SMP Thu Feb 23 15:59:11 KST 2012 i686 i686 i386 GNU/Linux",
+  "kernel_release": "3.3.0-rc2-00172-g23783f8-dirty",
+  "arch": "x86_32 (i686)",
+  "cpu_model": "Intel(R) Core(TM) i7-2600 CPU @ 3.40GHz",
+  "cpu_count": 8,
+  "max_addr_hex": "000000022f800000",
+  "max_addr_mb": 8952,
+  "faking": [
+    {
+      "node": 0,
+      "start": 0,
+      "end": 872415232,
+      "printed_mb": 832
+    },
+    {
+      "node": 1,
+      "start": 872415232,
+      "end": 1744830464,
+      "printed_mb": 832
+    },
+    {
+      "node": 2,
+      "start": 1744830464,
+      "end": 2617245696,
+      "printed_mb": 832
+    },
+    {
+      "node": 3,
+      "start": 2617245696,
+      "end": 9386852352,
+      "printed_mb": 6456
+    }
+  ],
+  "numactl": {
+    "nodes": [],
+    "distances": {}
+  },
+  "numastat": {
+    "numa_hit": {
+      "0": 421423,
+      "1": 167376,
+      "2": 94684,
+      "3": 92237
+    },
+    "numa_miss": {
+      "0": 0,
+      "1": 25193,
+      "2": 0,
+      "3": 0
+    },
+    "numa_foreign": {
+      "0": 25200,
+      "1": 0,
+      "2": 0,
+      "3": 0
+    },
+    "interleave_hit": {
+      "0": 975,
+      "1": 806,
+      "2": 807,
+      "3": 807
+    },
+    "local_node": {
+      "0": 345939,
+      "1": 166326,
+      "2": 93873,
+      "3": 91426
+    },
+    "other_node": {
+      "0": 75484,
+      "1": 26243,
+      "2": 811,
+      "3": 811
+    }
+  },
+  "meminfo": {
+    "MemTotal": 3282192,
+    "MemFree": 2711284,
+    "Buffers": 15476,
+    "Cached": 276036,
+    "SwapCached": 0,
+    "Active": 261188,
+    "Inactive": 224352,
+    "Active(anon)": 194288,
+    "Inactive(anon)": 8080,
+    "Active(file)": 66900,
+    "Inactive(file)": 216272,
+    "Unevictable": 0,
+    "Mlocked": 0,
+    "HighTotal": 2474932,
+    "HighFree": 2325836,
+    "LowTotal": 807260,
+    "LowFree": 385448,
+    "SwapTotal": 5119996,
+    "SwapFree": 5119996,
+    "Dirty": 148,
+    "Writeback": 0,
+    "AnonPages": 194068,
+    "Mapped": 68672,
+    "Shmem": 8380,
+    "Slab": 30120,
+    "SReclaimable": 13424,
+    "SUnreclaim": 16696,
+    "KernelStack": 2248,
+    "PageTables": 5648,
+    "NFS_Unstable": 0,
+    "Bounce": 0,
+    "WritebackTmp": 0,
+    "CommitLimit": 6761092,
+    "Committed_AS": 594352,
+    "VmallocTotal": 122880,
+    "VmallocUsed": 85800,
+    "VmallocChunk": 20840,
+    "AnonHugePages": 40960,
+    "Hugepagesize": 2048,
+    "DirectMap4k": 8184,
+    "DirectMap2M": 899072
+  },
+  "note_source": "evidence/notes/numa-32bit-test-config-summary-20120223.txt",
+  "session_bits": 32,
+  "nr_nodes": 4
+}

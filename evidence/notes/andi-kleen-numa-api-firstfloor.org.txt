@@ -1,0 +1,86 @@
+
+
+andi kleen homepage
+
+
+set def dua1:[one.firstfloor.org] %direct-e-opening dua1: 
+  
+firstfloor.electronix 
+  
+|- halobates -|- aesque -|- pc omez - arl -|- sooshee - teledeath -
+|- ol - fifa - google -|- mahlzeit -|- wp -|- ae - dr -|- ur - dr - |
+- rs -|- rd -|- cso -|- zuse -|-i oldgear- |- users -|- netop: enemy.org - - servus.at -|
+
+eof
+
+
+Recent presentations and papers
+
+Linux kernel scaling at Linux Plumbers 2011 (with Tim Chen) Short overview over current scalability problems in the Linux kernel, and some improvements that have been done.
+Problems in fork and locking primitives (with Tim Chen) Scalability problems in fork and some early data on better spinlocks for the Linux kernel.
+Modern CPU Performance Analysis on Linux at LinuxCon Japan 2011. Overview of simple and advanced profiling features on Intel CPUs using free Linux tools. Introduces simple-pmu.
+Scalability of modern Linux kernels at LinuxCon Japan 2010. Provides an introduction to scalability concepts on modern multi-core systems. Followed by overview of scalability on modern Linux kernels, with some tips on how applications can help the kernel.
+mcelog - memory error handling in user space at Linux Kongress 2010 ( paper, slides). Introduction to memory errors on modern systems and a description how the mcelog daemon handles and avoids them. Includes an overview of modern mcelog.
+Linux multi-core scalability at Linux Kongress 2009 (paper, slides). Introduction to multi-core scalability tuning, with a focus on the Linux kernel and some application workarounds.
+Unified error handling -- A worthy goal? at Linux Plumbers 2009. Towards an improved error reporting infrastructure for Linux.
+Ongoing evolution of Linux x86 machine check handling at LinuxCon 2009. Introduction to platform hardware errors on modern x86 machines (including detailed flows) and recent improvements to the Linux x86 machine check handling, with a focus on memory errors. Includes an overview of MCA recovery and a description of the Linux 2.6.32+ application memory error handling interface.
+Experiences of a x86 maintainer, Tokio Linux User's group Feb 2009, Some thoughts on the job of a Linux subsystem maintainer with a bit of history of the x86-64 project thrown in. It covers how a project like this changes from initial obscurity to mass market.
+Predictive bitmaps, Linux Session in Wroclaw, 2008, An experiment in improving the performance of Linux demand paging. Contains a introduction to Linux demand paging.
+On submitting kernel patches for Ottawa Linux Symposium 2008 ( paper, slides). Describes strategies to successfully submit new technology to the Linux kernel. While this has been written for the Linux kernel, many of the approaches described in the paper should apply to other large free software projects too.
+The Linux Kernel hacker generations for Linux.conf.au 2007. Attempts to characterize different groups of Linux kernel developers.
+Where is the memory going? Memory waste under Linux for Linux Kongress 2006 ( paper, slides). Overview of where memory is consumed in the Linux kernel.
+Projects
+
+The 2.6.35 long term linux kernel tree (git tree, queue, releases).
+Temporary available at github (git://github.com/andikleen/linux-misc.git) while kernel.org trees are being restored. Note the master branch is not 2.6.35, you have to fetch release tags.
+
+ simple-pmu is a simple reliable way to measure cycles in a program on a Intel x86 CPU.
+RAS Projects
+
+mcelog: the machine check handling daemon User space backend to process machine check events (hardware errors) on x86-64 Linux. Should run on every x86-64 Linux box now on every 32bit x86 Linux machine too. More information on mcelog.org.
+Test suite for Linux machine checks, see git trees at mce-test and mce-inject.
+The Linux kernel machine check update tree is in various branches at linux-mce-2.6 This implements support for MCA recovery on x86 CPUs among other things.
+Older papers
+
+Machine check handling on Linux ( paper, slides) for Linux Kongress 2004. Slides from the conference covering some areas in more details. Describes the design of a rewrite of the Linux x86-64 machine check code. Machine checks are used by the CPU to report data corruption.
+Another presentation on Linux x86 machine checks aimed at their analysis in the field.
+Porting Linux to x86-64 (paper, unsearchable version of the paper, but including graphics, slides) from Ottawa Linux Symposium 2001. This was the original paper describing the Linux x86-64 kernel port back when x86-64 was only available on simulators. These days the architecture is also known as x86_64, AMD64, Intel 64, EM64T, IA32e, x64 (in general it was not lucky with its name choices) The x86-64 port has significantly progressed since back then and some details in the papers are outdated by now. Still the paper gives a reasonable introduction to the kernel port and rationale for many of the design choices. I apologize for the poor fonts quality. The original TeX source is lost and there seems to be something wrong with the fonts in the remaining pdfs.
+Overview of the x86-64 kernel for Linux Bangalore 2004 ( slides). Introduction of the x86-64 Linux kernel. Note some APIs described in there like the 32bit compat emulation are obsolete by now.
+A NUMA API for Linux. Original, Corporatized version. This paper describes the Linux interfaces that can be used to optimize Linux applications for NUMA (Non Uniform Memory Architecture) systems. Note the paper describes the state of 2004. There has been further Linux NUMA development since then, but all the basic interfaces and concepts described in the paper are still valid.
+Porting to Hammer: Some pitfalls to avoid when porting 32bit Linux software to x86-64. Very old -- dates back to the early days of the Linux/x86-64 port -- but should be still useful. All issues described in there are still valid.
+Older presentations
+
+How to do nothing efficiently or better laziness: No idle tick on x86-64 (slides), 2006. Describes an outdated experimental implementation of noidletick for x86-64. The current mainline kernels support this too (CONFIG_NOHZ), but the implementation is significantly different.
+How to find bug fixes in the mainline Linux kernel for backporting
+Hardware timer requirements in x86 Linux.
+autoboot. autoboot allows automatic compiling and testing of Linux kernel on a test machine pool with automatic recovery from any hangs. The scripts are available on ftp.firstfloor.org.
+Linux networking topics slides from Ottawa Linux Symposium 2000 (HTML version). Covers advanced, not widely known Linux network stack user interfaces including error reporting for unconnected sockets, path MTU discovery for UDP/RAW datagram sockets, the abstract name space for Unix sockets, queued SIGIO, netlink, fd/credentials passing over Unix sockets and others.
+Aimed at advanced Linux user space network application programmers. More details, originally from this presentation, are also available in the Linux networking man pages, originally in the netman project, but now shipped as standard Linux man pages with Linux distributions. For the topics in the presentation please see the socket(7), unix(7), netlink(7), rtnetlink(7), udp(7), ip(7), ipv6(7). manpages. In kernel netlink and queued SIGIO is currently not covered well by the man pages.
+Old projects
+
+linux32: Change architecture of processes on x86-64 to ix86.
+Various patchkits for different kernel projects are available at ftp.firstfloor.org. Usually in quilt format. Includes the mask allocator and pbitmaps (see also the presentation). Also has various other older kernel projects now being worked on by other people (e.g. PAT , gbpages).
+firescope: Access Linux kernel logs using IEEE1394/firewire. Originally from Ben Herrenschmidt. See also Bernd Kaindl's fireproxy for GDB access over firewire and some other related patches.
+Perl hacks (index)
+Shell hacks (index)
+elisp hacks (index)
+C hacks (index)
+autoboot Automatic booting and testing of Linux kernels. See the presentation
+More projects available at the kernel.org git server in /pub/scm/linux/kernel/git/ak. a tree with the SCSI ISA rework part of the mask allocator, the machine check tree for various machine check patches and a misc tree for various stuff.
+numactl: User space tools for Linux NUMA policy control. Includes the libnuma programmer API, the numactl process control tool, numastat and other tools. See the paper for an overview. (freshmeat) 
+In early 2008 I passed on maintenance of the numactl package to Cliff Wickman at SGI. The new numactl homepage is located at SGI and a new mailing list at linux-numa@vger.kernel.org. Please send any queries regarding numactl to the mailing list.
+Various kernel projects in quilt format: pbitmaps, gbpages (now merged into kernel.org mainline), dma mask allocator, misc patches.
+x86-64 Linux tree My old x86--64 linux kernel tree in quilt or patch format. Mostly x86 patches, but some other stuff too. (broken out patches against base kernel).
+This is outdated by now and not kept uptodate. The i386 and x86-64 architectures are now maintained as a new x86 architecture elsewhere.
+The separate x86-64 architecture before the "merged" 32bit/64bit x86 architecture is also still available. I put merged in quotations marks because most code is not merged yet (as of 2.6.27), but just moved.
+Perl hacks (index)
+Shell hacks (index)
+elisp hacks (index)
+C hacks (with some newer programs) (index)
+Updated network manpages for Linux 2.1. Now part of standard Linux man pages
+A collection of scripts to generate colorful xterms. This is useful if you're bored of always having the same color in your xterm. Including blackterm (shades of grey with dark background), whiteterm (shades of grey with light background) and randterm with random colors (put color-combos into your $HOME/lib). These all require the excellent sgi-screen fonts installed (on opensuse in the sgi-fonts package)
+What is halobates?
+
+Halobates is a family of water striders. Five species of them live on the surface of the high ocean. They are the only insects to inhabit the high ocean. They never dive. How they survive storms I have no idea. I find that impressive so I named a domain after them. This page at the University of Nebraska has more information.
+
+Andi Kleen

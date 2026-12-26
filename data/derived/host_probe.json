@@ -1,0 +1,82 @@
+{
+  "label": "2026 host verification (single-node UMA container; NOT ARM, NOT a NUMA-system measurement)",
+  "facts": {
+    "uname": {
+      "system": "Linux",
+      "node": "workspace",
+      "release": "6.12.123-guest-1.2",
+      "version": "#1 SMP Sun Dec 20 14:58:58 UTC 2026",
+      "machine": "x86_64",
+      "processor": ""
+    },
+    "python": "3.12.16",
+    "os_cpu_count": 4,
+    "sched_getaffinity": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "cpus_allowed_list": "0-3",
+    "mems_allowed_list": "0",
+    "cpu_models": [
+      "AMD EPYC 9R14 96-Core Processor"
+    ],
+    "cpu_nproc_from_proc": 4,
+    "meminfo_kb": {
+      "MemTotal": 4023792,
+      "MemAvailable": 2662056,
+      "HighTotal": null,
+      "LowTotal": null
+    },
+    "sys_devices_system_node_exists": false,
+    "sys_devices_system_node_online": null,
+    "sys_devices_system_node_possible": null,
+    "proc_self_numa_maps_exists": true,
+    "numa_balancing": "0",
+    "thp_enabled": null,
+    "cgroup_cpu_max": null,
+    "cgroup_memory_max": null,
+    "cgroup_memory_current": null
+  },
+  "numa_maps_sample": [
+    "5634ca1a3000 default file=/usr/local/bin/python3.12 mapped=1 mapmax=10 N0=1 kernelpagesize_kB=4",
+    "5634ca1a4000 default file=/usr/local/bin/python3.12 mapped=1 mapmax=4 N0=1 kernelpagesize_kB=4",
+    "5634ca1a5000 default file=/usr/local/bin/python3.12"
+  ],
+  "first_touch_and_stream": [
+    {
+      "size_mb": 16,
+      "pages": 4096,
+      "repeats": 5,
+      "first_touch_median_ms": 11.86,
+      "first_touch_us_per_page": 2.9,
+      "first_touch_ns_per_page": 2896,
+      "first_touch_mb_per_s": 1349.0,
+      "stream_read_median_ms": 0.51,
+      "stream_read_gb_per_s": 30.47
+    },
+    {
+      "size_mb": 64,
+      "pages": 16384,
+      "repeats": 5,
+      "first_touch_median_ms": 45.54,
+      "first_touch_us_per_page": 2.78,
+      "first_touch_ns_per_page": 2780,
+      "first_touch_mb_per_s": 1405.3,
+      "stream_read_median_ms": 2.75,
+      "stream_read_gb_per_s": 22.74
+    },
+    {
+      "size_mb": 256,
+      "pages": 65536,
+      "repeats": 5,
+      "first_touch_median_ms": 179.11,
+      "first_touch_us_per_page": 2.73,
+      "first_touch_ns_per_page": 2733,
+      "first_touch_mb_per_s": 1429.3,
+      "stream_read_median_ms": 10.53,
+      "stream_read_gb_per_s": 23.75
+    }
+  ]
+}

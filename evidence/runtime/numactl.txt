@@ -1,0 +1,35 @@
+available: 8 nodes (0-7)
+node 0 cpus: 0 1
+node 0 size: 511 MB
+node 0 free: 180 MB
+node 1 cpus: 0 1
+node 1 size: 512 MB
+node 1 free: 457 MB
+node 2 cpus: 0 1
+node 2 size: 512 MB
+node 2 free: 509 MB
+node 3 cpus: 0 1
+node 3 size: 512 MB
+node 3 free: 509 MB
+node 4 cpus: 0 1
+node 4 size: 512 MB
+node 4 free: 509 MB
+node 5 cpus: 0 1
+node 5 size: 512 MB
+node 5 free: 508 MB
+node 6 cpus: 0 1
+node 6 size: 511 MB
+node 6 free: 254 MB
+node 7 cpus: 0 1
+node 7 size: 512 MB
+node 7 free: 762 MB
+node distances:
+node   0   1   2   3   4   5   6   7 
+  0:  10  20  20  20  20  20  20  20 
+  1:  20  10  20  20  20  20  20  20 
+  2:  20  20  10  20  20  20  20  20 
+  3:  20  20  20  10  20  20  20  20 
+  4:  20  20  20  20  10  20  20  20 
+  5:  20  20  20  20  20  10  20  20 
+  6:  20  20  20  20  20  20  10  20 
+  7:  20  20  20  20  20  20  20  10 

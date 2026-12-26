@@ -1,0 +1,1 @@
+Linux localhost.localdomain 3.2.9-no1.linux #1 SMP Sat Mar 3 16:37:40 KST 2012 i686 i686 i386 GNU/Linux
