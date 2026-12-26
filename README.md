@@ -115,7 +115,8 @@ fewer including all figures, tables, and references**; submissions exceeding thi
 without review. Mandatory Overlength Page Charges are **$220/page** for accepted final layouts
 exceeding 4 pages. The compiled `paper/main.pdf` is **4 pages exact**. See
 `notes/cal-submission-checklist.md` for policy links, checklist, AI disclosure text, and the
-cover-letter draft.
+cover-letter draft. The sentence-by-sentence response to the prior ESL review is in
+`notes/cal-r2-sentence-by-sentence-response.md`.
 
 ## License
 

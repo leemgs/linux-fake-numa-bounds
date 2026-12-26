@@ -4,7 +4,6 @@
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
-\usepackage{multirow}
 \usepackage{array}
 \usepackage{tabularx}
 \usepackage{graphicx}
@@ -12,6 +11,9 @@
 \usepackage{url}
 \usepackage[hidelinks]{hyperref}
 \usepackage{microtype}
+\setlength{\textfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
 
 
 \newcommand{\ok}{\checkmark}
@@ -20,132 +22,115 @@
 
 \begin{document}
 
-\title{NUMA Emulation on UMA Embedded Platforms: Boot-Time Characterization of Linux \texttt{numa=fake}}
+\title{Boot-Time Topology and Memory Skew of Linux \texttt{numa=fake} on x86 UMA Hosts}
 
 \author{Geunsik~Lim%
 \thanks{The author is with Samsung Electronics, Suwon, South Korea (e-mail: leemgs@gmail.com).}%
-\thanks{Code, derived tables and transcribed evidence: \url{https://github.com/leemgs/numa-emulation-uma} (private until submission).}%
+\thanks{Artifact (evidence, scripts, SHA-256 manifest): \url{https://github.com/leemgs/numa-emulation-uma}, commit \texttt{c9a7240}.}%
 }
 
-\markboth{IEEE Embedded Systems Letters}%
-{Lim: NUMA Emulation on UMA Embedded Platforms}
+\markboth{IEEE Computer Architecture Letters}%
+{Lim: Boot-Time Topology and Memory Skew of Linux \texttt{numa=fake} on x86 UMA Hosts}
 
 \maketitle
 
 \begin{abstract}
-Most embedded multi-core SoCs are UMA, yet NUMA-style memory placement and
-containment remain attractive for workload isolation and OOM/LMK avoidance.
-Linux's \texttt{numa=fake} carves emulated NUMA nodes out of UMA memory, but
-its behaviour as an embedded testbed is uncharacterized. This letter analyzes
-the x86 NUMA-emulation path of Linux 3.3, including its 32-bit enablement,
-and an archived 2012 boot campaign on five UMA machines. Of 15 trials, five
-were clean successes on two boards, one booted with device-detection
-defects, three booted without functioning NUMA, and six failed. Archived
-dmesg, numactl and numastat output explains the topology: the splitter works
-at 32\,MiB granularity, respects the 4\,GiB ZONE\_DMA32 boundary, and
-produces asymmetric spans (832/832/832/6456\,MiB on 32-bit versus
-2048/2816/2048/2040\,MiB on 64-bit for one 8952\,MiB span). Every emulated
-node exposes all CPUs, and the 3.3 distance transform makes all node pairs
-local (distance 10), so remote-memory effects cannot be exercised. A Python
-replay of the splitter reproduces all eight archived boundaries exactly; a
-2026 Linux 6.12 host check shows a single-node container cannot reproduce
-multi-node behaviour, delimiting what board-level ARM measurements must add.
+Linux's \texttt{numa=fake} boot option partitions UMA physical memory into
+emulated NUMA nodes for node-bound memory containers and kernel-code testing.
+This letter characterizes the Linux 3.3 x86 emulation path and an archived
+2012 campaign on five UMA x86 machines (15 trials: five clean successes on
+two machines, one boot with device-detection defects, three boots with NUMA
+inactive, and six early failures halted before kernel initialization; no
+control boot was archived). The 32 MiB splitter honors the 4 GiB
+ZONE\_DMA32 edge. The 32-bit 3.3-rc2 i7-2600 boot yields
+832/832/832/6456 MiB spans, but its MemTotal is only 3.13 GiB (3,282,192 kB),
+so the skew reflects that boot's sub-4 GiB present map, not a 32-bit
+property; the 64-bit boot over the same 8952 MiB span gives
+2048/2816/2048/2040 MiB. Every node exposes all CPUs and all node pairs have
+distance 10. One fitted present RAM end $L\in[3304,3327]$ MiB replays the six
+interior archived boundaries plus the shared span end; an $L\times N$
+analytical sweep bounds intrinsic max/min skew at 1.25. A 2026 single-node
+container check delimits what board-level measurements must add.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Linux NUMA emulation, memory containers, embedded multi-core, UMA architecture, boot-time characterization.
+Linux NUMA emulation, UMA architecture, memory partitioning, boot-time characterization, x86 kernel.
 \end{IEEEkeywords}
 
 \section{Introduction}
-\IEEEPARstart{E}{mbedded} multi-core SoCs are overwhelmingly UMA: all cores
-reach memory through one controller, and memory placement is not exposed to
-software the way it is on NUMA servers~\cite{kleen2004numa,bligh2004linux}.
-Memory still has to be partitioned to isolate workloads and to avert
-out-of-memory (OOM) or low-memory-killer (LMK) storms. A \emph{memory
-container} built on cpusets or the NUMA memory-policy API (\texttt{mbind},
-\texttt{set\_mempolicy}, \texttt{numactl}~\cite{kleen2004numa}) bounds the
-memory a class of tasks may reach---but on a UMA machine those APIs need
-nodes to bind to.
+\IEEEPARstart{U}{MA} multi-core systems reach memory through one controller,
+and memory placement is not exposed to software as on NUMA
+servers~\cite{kleen2004numa,bligh2004linux}. Memory still has to be
+partitioned to isolate workloads and avert out-of-memory (OOM) or
+low-memory-killer (LMK) storms. A \emph{memory container} built on cpusets or
+the NUMA memory-policy API (\texttt{mbind}, \texttt{set\_mempolicy},
+\texttt{numactl}~\cite{kleen2004numa}) bounds the memory a class of tasks may
+reach---but on a UMA machine those APIs need nodes to bind to.
 
-Linux offers such nodes without NUMA hardware. With
+Linux supplies such nodes without NUMA hardware. With
 \texttt{CONFIG\_NUMA\_EMU}, the boot option \texttt{numa=fake=N} splits
-physical memory into $N$ virtual nodes, and the kernel documentation
-describes pairing them with cpusets ``as a way of limiting the amount of
-system memory that are available to a certain class of
-tasks''~\cite{rientjes2012fakenuma}. The archived study behind this letter
-was motivated by that use: deploying NUMA-aware memory containers to avoid
-OOM/LMK on UMA multi-core ARM and x86 systems. Until 2011 \texttt{numa=fake}
-was an x86-64 feature; Tejun Heo's x86 NUMA unification enabled it on 32-bit
-too~\cite{heo2011enable}. The 32-bit path is the relevant one for embedded
-ARMv7-class SoCs, which run 32-bit kernels and have no NUMA-emulation hook of
-their own; proposals to add NUMA emulation for generic and arm64
-architectures still appear more than a decade later~\cite{wang2024numa}.
+physical memory into $N$ virtual nodes; the kernel documentation describes
+pairing them with cpusets ``as a way of limiting the amount of system memory
+that are available to a certain class of tasks''~\cite{rientjes2012fakenuma}.
+Tejun Heo's x86 NUMA unification enabled it on 32-bit in 2011~\cite{heo2011enable};
+that path is relevant to ARMv7-class SoCs, which run 32-bit kernels and lack
+their own NUMA-emulation hook, while generic and arm64 proposals still
+appear in 2024~\cite{wang2024numa,canal2024numa}.
 
 This letter characterizes what Linux's emulation provides on a UMA host from
-primary evidence: the x86 NUMA source snapshot of Linux 3.3, 32-bit and
-64-bit configs, three dated boot-test notes, a 32-bit 8-node session
+primary evidence: the Linux v3.3-rc2 x86 NUMA source, 32-bit and 64-bit
+configs, three dated 2012 boot-test notes, a 32-bit 8-node session
 (numactl, numastat, /proc/meminfo), a 32-bit 4-node session on the same
 machine as a 64-bit run, and photographed console output. We contribute:
-(i) a source-level account of the x86-32/64 emulation path (32\,MiB splitter
-granularity, 4\,GiB ZONE\_DMA32 boundary rule, 32-bit DISCONTIGMEM
-pfn-to-node map, CPU mapping, distance transform); (ii) boot-time evidence
-from 15 archived trials on five UMA machines (Table~\ref{tab:boot}) with
-node spans, sizes, CPU membership and distances (Fig.~\ref{fig:layout});
-(iii) an independent Python replay of the splitter that reproduces all eight
-archived node boundaries exactly, and allocation counters showing memory
-concentration on node~0 (Fig.~\ref{fig:alloc}); and (iv) a 2026 host check
-recording the limits of reproducing multi-node behaviour in a single-node
-container. No ARM performance measurement is claimed: the archive holds
-boot-time and counter evidence from UMA x86 machines, and every number is
-labelled by provenance.
+(i) a verified source-level account of the x86-32/64 path (32 MiB splitter,
+4 GiB ZONE\_DMA32 boundary rule, 32-bit DISCONTIGMEM pfn-to-node map, CPU
+mapping, distance transform); (ii) 15 archived boot trials on five UMA x86
+machines (Table~\ref{tab:boot}) with spans, sizes, CPUs and distances
+(Fig.~\ref{fig:layout}); (iii) a one-parameter replay of the splitter and an
+analytical $L\times N$ sweep separating intrinsic splitter skew from the
+archived 32-bit present-map anomaly; and (iv) a 2026 host check delimiting
+single-node container reproduction. No ARM performance measurement is
+claimed; every number is labelled by provenance.
 
 \section{Background and Related Work}
 Linux NUMA support rests on node topology, per-node memory management and a
 policy interface. Bligh \emph{et al.}~\cite{bligh2004linux} surveyed the VM,
 scheduler, topology and API layers across AMD64, PPC64, IA-32 and IA-64;
 Kleen~\cite{kleen2004numa} specified the policy API (default, bind,
-interleave, preferred) and libnuma/numactl; Lameter~\cite{lameter2006local}
-described placement and migration of pages. All assume hardware-backed nodes.
-
-The multicore era made placement and scheduling inseparable. Majo and
-Gross~\cite{majo2011memory} analyzed Intel Nehalem and showed that optimizing
-only for locality can defeat cache-contention avoidance; N-MASS improves
-performance by up to 32\,\% (7\,\% on average) over default Linux.
+interleave, preferred) and libnuma/numactl. Both assume hardware-backed
+nodes. Majo and Gross~\cite{majo2011memory} showed on Intel Nehalem that
+optimizing only for locality can defeat cache-contention avoidance; N-MASS
+improves performance by up to 32\,\% (7\,\% on average) over default Linux.
 Blagodurov \emph{et al.}~\cite{blagodurov2011case} showed that
 contention-aware schedulers built for UMA can hurt on NUMA and proposed DINO
 (up to 20\,\% over the default scheduler, up to 50\,\% over the prior
-contention-aware algorithm, removing on average 75\,\% of remote accesses);
-a companion paper surveys user-level NUMA scheduling~\cite{blagodurov2011user}.
-None examines emulated NUMA on UMA platforms.
+contention-aware algorithm, removing on average 75\,\% of remote accesses).
+Kernel work also creates nodes without hardware: Heo's patchset unified
+32/64-bit x86 NUMA initialization and enabled 32-bit
+emulation~\cite{heo2011enable}; the kernel documentation documents
+\texttt{numa=fake} with cpusets on x86-64~\cite{rientjes2012fakenuma}.
+None examines emulated NUMA on UMA platforms or reports 32-bit boot
+evidence. Table~\ref{tab:related} positions this letter against the closest
+work.
 
-Kernel work also creates nodes without hardware. Heo's patchset unified
-32/64-bit x86 NUMA initialization and enabled emulation on
-32-bit~\cite{heo2011enable}; the kernel documentation documents
-\texttt{numa=fake} with cpusets on x86-64~\cite{rientjes2012fakenuma}, while
-AutoNUMA~\cite{corbet2012autonuma} proposed automatic placement. No prior
-work reports boot-time support evidence of 32-bit NUMA emulation across UMA
-machines or quantifies the topology it exposes. Table~\ref{tab:related}
-positions this letter against the closest prior work.
-
-\begin{table*}[t]
+\begin{table}[t]
 \caption{Qualitative Comparison With Closely Related Work}
 \label{tab:related}
 \centering
 \scriptsize
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{3pt}
 \renewcommand{\arraystretch}{1.05}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.25cm} X >{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{3.7cm}@{}}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{1.35cm} X >{\raggedright\arraybackslash}p{1.55cm}@{}}
 \toprule
-Work & Contribution & Evaluation platform & Emulated NUMA / 32-bit evidence \\
+Work & Contribution / platform & Emulated NUMA evidence \\
 \midrule
-Linux NUMA foundations~\cite{kleen2004numa,bligh2004linux,lameter2006local} (2004--2006) & Subsystem survey (VM, scheduler, topology, APIs); NUMA policy API with libnuma/numactl; page placement and migration & Real NUMA (AMD64, PPC64, IA-32/64; SGI) & None; no 32-bit boot evidence \\
-NUMA multicore studies~\cite{majo2011memory,blagodurov2011case,blagodurov2011user} (2011) & Locality vs.\ cache contention (N-MASS, +7\,\% avg., up to 32\,\%); NUMA-aware contention management (DINO); user-level NUMA scheduling & Real NUMA (Intel Nehalem, multicore) & None; no 32-bit boot evidence \\
-Heo~\cite{heo2011enable} (2011) & x86 NUMA unification; enables NUMA emulation on 32-bit (commit 1b7e03ef7570) & Patch only, no boot evaluation & Enables x86-32 emulation; no boot evidence \\
-Rientjes~\cite{rientjes2012fakenuma} (Linux kernel documentation, 3.3) & \texttt{numa=fake} + cpusets as coarse memory containers & x86-64 documentation & Emulated x86-64 only; no 32-bit evidence \\
-\textbf{This letter} & Boot-time characterization, source analysis, boundary replay, allocation counters & Five UMA x86 machines, 32/64-bit, 15 trials & Emulated 32- and 64-bit; 32-bit boot evidence from 15 trials \\
+NUMA foundations and multicore studies~\cite{kleen2004numa,bligh2004linux,majo2011memory,blagodurov2011case} (2004--2011) & Subsystem/policy survey; libnuma/numactl; locality vs.\ cache contention (N-MASS); contention management (DINO); hardware NUMA (AMD64, PPC64, IA-32/64, Nehalem) & None; no 32-bit boot evidence \\
+Heo~\cite{heo2011enable} (2011) & x86 NUMA unification; enables 32-bit emulation (commit 1b7e03ef7570); patch only & Enables x86-32 emulation; no boot evidence \\
+Rientjes~\cite{rientjes2012fakenuma} (Linux 3.3 doc) & \texttt{numa=fake} + cpusets as coarse memory containers; x86-64 documentation & Emulated x86-64 doc only; no 32-bit evidence \\
+\textbf{This letter} & Boot-time characterization, source analysis, fitted replay, sweep and counters; five UMA x86 machines, 15 trials (2012) & Emulated 32- and 64-bit; 32-bit boot evidence with diagnosed scope \\
 \bottomrule
 \end{tabularx}
-\end{table*}
+\end{table}
 
 \section{Linux x86 NUMA Emulation: Mechanism and Exposed Topology}
 
@@ -161,24 +146,24 @@ spanning $[0,\mathrm{max\_pfn})$. After \texttt{numa\_cleanup\_meminfo()},
 For \texttt{numa=fake=N}, \texttt{split\_nodes\_interleave()} divides the
 usable bytes between 0 and \texttt{max\_pfn} (holes excluded) by $N$ and
 rounds down to the 32\,MiB granularity \texttt{FAKE\_NODE\_MIN\_SIZE}. The
-remainder selects ``big'' leading nodes that each get one extra 32\,MiB.
-Walking the physical blocks, the splitter extends each node in 32\,MiB steps
-until its non-reserved bytes reach the target, snaps a node to the 4\,GiB
-ZONE\_DMA32 boundary when fewer than 32\,MiB of non-reserved memory would
-remain below it, and gives the whole rest of a block to the current node
-when the leftover is smaller than the target. Holes are therefore subtracted
-from a node's \emph{usable} size but stay inside its \emph{address span}, and
-a present map smaller than the \texttt{max\_pfn} span yields severely
-asymmetric spans (Fig.~\ref{fig:layout}).
+remainder selects ``big'' leading nodes (\texttt{big} in the source) that
+each get one extra 32\,MiB. Walking physical blocks, the splitter extends
+each node in 32\,MiB steps until its non-reserved bytes reach the target,
+snaps a node to the 4\,GiB ZONE\_DMA32 boundary when fewer than 32\,MiB of
+non-reserved memory would remain below it, and gives the whole rest of a
+block to the current node when the leftover is smaller than the target.
+Holes are subtracted from a node's \emph{usable} size but stay inside its
+\emph{address span}; a present map smaller than the \texttt{max\_pfn} span
+therefore yields severely asymmetric spans (Fig.~\ref{fig:layout}).
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{../figures/fig1_node_layout.pdf}
-\caption{Archived emulated-node layouts. (\lowercase{a}) 32-bit 3.3.0-rc2,
+\caption{Archived emulated-node layouts. (\lowercase{a}) 32-bit 3.3-rc2,
 i7-2600, \texttt{numa=fake=4}: nodes 0--2 get 832\,MiB spans; node 3 spans
-the remaining 6456\,MiB but only 822\,MiB is usable. (\lowercase{b}) 64-bit
-3.3-rc2, same machine and span: 2048/2816/2048/2040\,MiB. (\lowercase{c})
-32-bit 3.2.9, AMD 5600+, \texttt{numa=fake=8}: numactl reports eight nodes of
+6456\,MiB but only 822\,MiB is usable. (\lowercase{b}) 64-bit 3.3-rc2, same
+machine and span: 2048/2816/2048/2040\,MiB. (\lowercase{c}) 32-bit 3.2.9,
+AMD 5600+, \texttt{numa=fake=8}: numactl reports eight nodes of
 511--512\,MiB (span boundaries not archived).}
 \label{fig:layout}
 \end{figure}
@@ -190,41 +175,48 @@ Without a physical distance table (a UMA host, \texttt{numa\_dist\_cnt}=0),
 ancestors coincide. On a single-physical-node machine every emulated node
 maps to physical node~0, so all pairwise distances become 10. Likewise,
 \texttt{numa\_add\_cpu()} adds a CPU to every emulated node whose
-\texttt{emu\_nid\_to\_phys} entry equals the CPU's physical node, and the
-APIC-ID-to-node table is rewritten to the first emulated node of that
-physical node. Every fake node thus lists \emph{all} CPUs, and every CPU's
-``local node'' is node~0.
+\texttt{emu\_nid\_to\_phys} entry equals the CPU's physical node, and rewrites
+the APIC-ID-to-node table to the first emulated node of that physical node.
+Every fake node thus lists \emph{all} CPUs, and every CPU's ``local node'' is
+node~0.
 
-On x86-32 the pfn-to-node map is \texttt{physnode\_map}, an array of
-\texttt{s8} with one entry per 64\,MiB section (\texttt{MAX\_NR\_PAGES}
-16{,}777{,}216 divided by \texttt{MAX\_SECTIONS} 1024 gives
-\texttt{PAGES\_PER\_SECTION}=16{,}384 pages). The archived 32-bit
-configuration uses \texttt{CONFIG\_DISCONTIGMEM}, \texttt{NODES\_SHIFT=4}
-(16 nodes), \texttt{HIGHMEM64G} and \texttt{X86\_PAE}; 32-bit safety of the
-splitter comes from doing the division in page units and converting with
+On x86-32 the pfn-to-node map is \texttt{physnode\_map}, an \texttt{s8} array
+with one entry per 64\,MiB section (\texttt{MAX\_NR\_PAGES} 16{,}777{,}216
+divided by \texttt{MAX\_SECTIONS} 1024 gives
+\texttt{PAGES\_PER\_SECTION}=16{,}384 pages; both are in
+\texttt{arch/x86/include/asm/mmzone\_32.h}). The archived 32-bit build uses
+\texttt{CONFIG\_DISCONTIGMEM}, \texttt{NODES\_SHIFT=4} (16 nodes),
+\texttt{HIGHMEM64G} and \texttt{X86\_PAE}; 32-bit safety of the splitter
+comes from doing the division in page units and converting with
 \texttt{PFN\_PHYS()}~\cite{heo2011enable}.
 
 \section{Archived Boot-Time Evidence (2012)}
 
 \subsection{Boot outcomes across five UMA machines}
 Three dated notes (2012-03-06, 2012-03-07, 2012-04-02) record 32-bit Linux
-3.2.9 boots with \texttt{numa=fake=4} on the same five UMA machines
+3.2.9 boots with \texttt{numa=fake=4} on five UMA machines
 (Table~\ref{tab:boot}). Of 15 trials, five were clean successes (HP Pavilion
-Elite, i7-2600, on the first two dates; Foxconn, AMD 5600+, on all three),
-one booted with device-detection defects (the HP board on 2012-04-02 with a
-modified kernel), three booted without working NUMA (Atom netbook: the kernel
-warns that the hardware does not support NUMA and emulation stays inactive),
-and six failed (Lenovo E20, i3-2357M; Foxconn, Core~2 Quad Q9400). The
-recorded failure signature is a console that stops after ``Decompressing
-Linux\ldots{} Parsing ELF\ldots{} done. Booting the kernel.''; one archived
-photo carries the note ``numa=fake=4 $\rightarrow$~Fail, Intel
-Q9400''.
+Elite, i7-2600, first two dates; Foxconn, AMD 5600+, all three), one booted
+with device-detection defects (HP on 2012-04-02 with a modified kernel),
+three booted without working NUMA, and six failed. The recorded failure
+signature stops after ``Decompressing Linux\ldots{} Parsing ELF\ldots{} done.
+Booting the kernel.''---before \texttt{numa\_setup()} or
+\texttt{numa\_emulation()} runs. No control boot without \texttt{numa=fake}
+is archived, so these six are early boot failures of undiagnosed cause, not
+evidence about emulation. The Atom note reports a warning that the hardware
+does not support NUMA and no emulation afterwards, but neither the exact
+message nor that kernel's \texttt{CONFIG\_NUMA}/\texttt{CONFIG\_NUMA\_EMU}
+is archived; since \texttt{dummy\_numa\_init()} is the NUMA-less fallback
+and prints ``Faking a node at'', lack of NUMA support alone does not explain
+inactivity.
 
 \begin{table}[t]
-\caption{Archived 32-bit boot campaign (Linux 3.2.9, numa=fake=4,
-sparse memory model). \ok{} clean boot with emulation working;
-\ok$^\dagger$ boot with device-detection problems; \nonuma{} boot with
-``NUMA-unsupported hardware'' warning, NUMA inactive; \fail{} boot failure.}
+\caption{Archived 32-bit boot campaign (Linux 3.2.9, numa=fake=4, SPARSEMEM
+per archived config excerpt; the 3.3-rc2 32-bit build uses DISCONTIGMEM).
+\ok{} clean; \ok$^\dagger$ device-detection defects (modified kernel);
+\nonuma{} NUMA inactive (message/config not archived); \fail{} early failure
+after decompressor output, cause undiagnosed (no control boot). $^*$RAM as
+recorded; 3.3-rc2 i7 span 8952\,MiB.}
 \label{tab:boot}
 \centering
 \scriptsize
@@ -242,43 +234,49 @@ Foxconn (AMD 5600+; 4G; CentOS 6) & \ok & \ok & \ok \\
 \midrule
 Clean successes & 2/5 & 2/5 & 1/5 \\
 \bottomrule
-\end{tabularx}\\[1pt]
-\parbox{\columnwidth}{\scriptsize $^*$RAM as recorded in the note; the
-3.3-rc2 i7-2600 dmesg spans \texttt{max\_pfn} at 0x22f800000 (8952\,MiB).
-\ok$^\dagger$kernel ``3.2.9 (with JaRong kernel)''; devices not properly
-detected.}
+\end{tabularx}
 \end{table}
 
 \subsection{Node spans, sizes, CPUs and distances}
-\emph{32-bit 3.3.0-rc2, i7-2600, \texttt{numa=fake=4}.} The 2012-02-23
-session (\texttt{3.3.0-rc2-00172-g23783f8-dirty}, i686, 8 CPUs) records
-832/832/832/6456\,MiB spans over 0x0--0x22f800000. numactl reports node
-sizes 831/832/832/822\,MB (free 54/612/736/751\,MB), \emph{all eight CPUs in
-every node}, and distance 10 in every matrix cell. \texttt{/proc/meminfo}
-gives MemTotal 3{,}282{,}192\,kB (HighTotal 2{,}474{,}932\,kB, LowTotal
-807{,}260\,kB): only about 3.3\,GiB of the 8952\,MiB span is usable in this
-32-bit run, which is why node~3 carries a 6456\,MiB span but only 822\,MB
-of pages.
+\emph{32-bit 3.3-rc2, i7-2600, \texttt{numa=fake=4}.} The 2012-02-23
+session (uname \texttt{3.3.0-rc2-00172-g23783f8-dirty}, i686, 8 CPUs)
+records 832/832/832/6456\,MiB spans over 0x0--0x22f800000. numactl
+\texttt{-{}-hardware} reports sizes 831/832/832/822\,MB (free
+54/612/736/751\,MB; the command's MB is $\approx$MiB), \emph{all eight CPUs
+in every node}, and distance 10 in every matrix cell. \texttt{/proc/meminfo}
+gives MemTotal 3{,}282{,}192\,kB (3{,}205\,MiB = 3.13\,GiB; HighTotal
+2{,}474{,}932\,kB, LowTotal 807{,}260\,kB): only 3.13\,GiB of the 8952\,MiB
+span is usable in this boot, which is why node~3 has a 6456\,MiB span but
+only 822\,MB of pages. This is not explained by missing 32-bit support:
+Table~\ref{tab:config} shows \texttt{HIGHMEM64G}/\texttt{X86\_PAE}=y/y and
+\texttt{PHYS\_ADDR\_T\_64BIT}=y, and \texttt{MAX\_DMA32\_PFN} is 4\,GiB on
+x86-32 even though \texttt{CONFIG\_ZONE\_DMA32} is unset. The raw
+e820/memblock dump and boot cmdline are not archived, so why only sub-4\,GiB
+RAM entered this present map is unrecorded. Once present RAM is fixed the
+splitter is architecture-independent; a 32-bit boot registering
+\texttt{[4\,GiB, 0x22f800000)} would predict the same 2048/2816/2048/2040\,MiB
+split as 64-bit. The archived 32-bit layout is therefore a single-boot
+memory-recognition anomaly, not a 32-bit property of \texttt{numa=fake}.
 
-\emph{64-bit 3.3-rc2, same i7-2600 span.} The photographed console shows
-2048/2816/2048/2040\,MiB over the same 0x0--0x22f800000 span, distributing
-the full 8952\,MiB. The 64-bit config uses \texttt{SPARSEMEM},
-\texttt{NODES\_SHIFT=3} (8 nodes), no HIGHMEM and enables \texttt{MEMORY\_HOTPLUG},
-while the 32-bit config uses \texttt{DISCONTIGMEM}, \texttt{NODES\_SHIFT=4}
-(16 nodes), \texttt{HIGHMEM64G}+\texttt{X86\_PAE}, THP on and no hotplug
+\emph{64-bit 3.3-rc2, same i7-2600 span.} A photographed console shows
+2048/2816/2048/2040\,MiB over 0x0--0x22f800000, distributing the full
+8952\,MiB. The 64-bit config uses \texttt{SPARSEMEM},
+\texttt{NODES\_SHIFT=3} (8 nodes), no HIGHMEM, and \texttt{MEMORY\_HOTPLUG};
+the 32-bit config uses \texttt{DISCONTIGMEM}, \texttt{NODES\_SHIFT=4}
+(16 nodes), \texttt{HIGHMEM64G}+\texttt{X86\_PAE}, THP on, no hotplug
 (Table~\ref{tab:config}).
 
 \emph{32-bit 3.2.9, AMD 5600+, \texttt{numa=fake=8}.} A second archived
 session (\texttt{3.2.9-no1.linux}, i686, 4\,GiB RAM) ran eight fake nodes:
 numactl reports 511--512\,MB per node (total 4094\,MB), two CPUs per node
 (\texttt{cpus: 0 1}), and distances 10 on the diagonal with 20 off-diagonal.
-This older run therefore still exposes the default remote distance 20,
-whereas the 3.3-rc2 run reports all pairs local (10), matching the distance
-transform of the 3.3 source. MemTotal is 4{,}117{,}504\,kB.
+This older run exposes the default remote distance 20, whereas the 3.3-rc2
+run reports all pairs local (10), matching the 3.3 distance transform.
+MemTotal is 4{,}117{,}504\,kB.
 
 \begin{table}[t]
 \caption{Selected Kconfig options of the two archived 3.3-rc2 builds
-(``--'' = option absent from the saved config file).}
+(``--'' = absent from saved config).}
 \label{tab:config}
 \centering
 \scriptsize
@@ -292,11 +290,8 @@ Option & 32-bit (2012-02-23) & 64-bit (2012-02-09) \\
 Memory model & \texttt{DISCONTIGMEM} & \texttt{SPARSEMEM} \\
 \texttt{CONFIG\_NODES\_SHIFT} (max nodes) & 4 (16) & 3 (8) \\
 \texttt{CONFIG\_HIGHMEM64G} / \texttt{X86\_PAE} & y / y & -- / -- \\
-\texttt{CONFIG\_TRANSPARENT\_HUGEPAGE} & y & n \\
 \texttt{CONFIG\_MEMORY\_HOTPLUG} & -- & y \\
-\texttt{CONFIG\_ACPI\_NUMA} / \texttt{AMD\_NUMA} & y / -- & y / y \\
 \texttt{CONFIG\_NUMA} / \texttt{NUMA\_EMU} & y / y & y / y \\
-\texttt{CONFIG\_COMPACTION} / \texttt{MIGRATION} & y / y & y / y \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -307,113 +302,144 @@ Fig.~\ref{fig:alloc} plots the archived \texttt{numastat} snapshots. On the
 (local\_node + other\_node): node~0 absorbs 421{,}423 (52.6\,\%), node~1
 192{,}569, node~2 94{,}684 and node~3 92{,}237; node~1 records 25{,}193
 \texttt{numa\_miss} events matched by 25{,}200 \texttt{numa\_foreign}
-allocations at node~0, so 3.15\,\% of allocations were satisfied from a node
-other than the intended one. On the 8-node AMD 5600+ system, node~0 accounts
-for 1{,}522{,}328 of 1{,}525{,}328 \texttt{numa\_hit} events (99.80\,\%),
-\texttt{local\_node} is non-zero only for node~0, and nodes 1--7 record only
-403--560 \texttt{other\_node} events each; \texttt{interleave\_hit} totals
-3{,}395 and 3{,}348 events. The concentration is consistent with the CPU
-mapping above (each CPU's local node becomes node~0); the non-zero
-\texttt{other\_node} counts show that non-default placement also occurred,
-but the notes do not record the workload or policy, so we draw no
-performance conclusion. Practically, a memory container on emulated UMA
-nodes must name its nodes explicitly (\texttt{numactl} \texttt{-{}-membind} or \texttt{-{}-interleave}, or cpuset \texttt{mems}).
+allocations at node~0, so 3.15\,\% of allocations were satisfied from
+another node. On the 8-node AMD 5600+ system, node~0 accounts for 1{,}522{,}328
+of 1{,}525{,}328 \texttt{numa\_hit} events (99.80\,\%), \texttt{local\_node}
+is non-zero only for node~0, and nodes 1--7 record only 403--560
+\texttt{other\_node} events each; \texttt{interleave\_hit} totals 3{,}395 on
+the i7-2600 run and 3{,}348 on the AMD 5600+ run. The concentration is
+consistent with the CPU mapping above (each CPU's local node is node~0); the
+non-zero \texttt{other\_node} counts show non-default placement also
+occurred, but workload and policy were not recorded, so we draw no
+performance conclusion. A memory container on emulated UMA nodes must name
+its nodes explicitly (\texttt{numactl} \texttt{-{}-membind} or
+\texttt{-{}-interleave}, or cpuset \texttt{mems}).
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{../figures/fig2_allocation_skew.pdf}
 \caption{Archived \texttt{numastat} snapshots. (\lowercase{a}) i7-2600,
-32-bit 3.3-rc2, 4 nodes: local\_node and other\_node per node, with the
-25{,}193 misses at node~1 and 25{,}200 foreign events at node~0.
-(\lowercase{b}) AMD 5600+, 32-bit 3.2.9, 8 nodes (log scale): node~0 holds
-99.80\,\% of numa\_hit events.}
+32-bit 3.3-rc2, 4 nodes: local\_node and other\_node per node, with 25{,}193
+misses at node~1 and 25{,}200 foreign events at node~0. (\lowercase{b}) AMD
+5600+, 32-bit 3.2.9, 8 nodes (log scale): node~0 holds 99.80\,\% of
+numa\_hit events. Counters are cumulative page-allocation events, not
+resident memory (node~0's 1.52M hits exceed 4\,GiB of RAM).}
 \label{fig:alloc}
 \end{figure}
 
-\section{Replay Validation and Host Verification}
-\subsection{Exact boundary replay}
+\section{Fitted Replay, Analytical Sweep, and Modern Context}
+\subsection{One-parameter boundary replay}
 We re-implemented \texttt{split\_nodes\_interleave()} and the distance
-transform in Python, taking constants and branch order from the archived 3.3
-source. The raw e820 map is not archived, so present RAM ranges were
-reconstructed from the reported span and usable memory. One consistent
-map---present RAM $[0,L)$ below 4\,GiB with $L\in[3304,3327]$\,MiB (we use
-3327\,MiB), plus $[4\,\mathrm{GiB},\texttt{0x22f800000})$ for the 64-bit
-run---reproduces the archived boundaries of both i7-2600 layouts to the
-byte: on 32-bit, usable 3327\,MiB gives an 800\,MiB target plus 32\,MiB for
-three leading nodes (832/832/832), and the last node extends to the span end
-(6456\,MiB); on 64-bit, usable 8183\,MiB gives a 2016\,MiB target plus
-32\,MiB for three nodes (2048/2816/2048), and the last node is clipped by
-the span end (2040\,MiB). All eight recorded boundaries match; the range of
-$L$ that matches both layouts is 3304--3327\,MiB. A third check on a flat
-4\,GiB map with \texttt{numa=fake=8} predicts eight 512\,MiB spans against
-numactl's 511--512\,MB (no boundary dump exists for that run).
+transform in Python from upstream Linux v3.3-rc2. The raw e820 map is not
+archived, so present RAM was reconstructed from the reported span and usable
+memory. One fitted parameter $L$---present RAM $[0,L)$ below 4\,GiB---with
+$[4\,\mathrm{GiB}, \texttt{0x22f800000})$ present only on the 64-bit run
+reproduces the archived boundary values: 32-bit 832/1664/2496/8952\,MiB and
+64-bit 2048/4864/6912/8952\,MiB (six interior boundaries plus the shared
+span end). The two layouts intersect at $L\in[3304,3327]$\,MiB (we use
+3327\,MiB). The 32-bit layout alone fits $L\in[3296,3359]$\,MiB; the
+64-bit layout fits only $[3304,3327]$\,MiB: at $L=3303$\,MiB its node~2 is
+2016\,MiB instead of 2048\,MiB, and at $L=3328$\,MiB node~1 is 2784\,MiB
+instead of 2816\,MiB. This is a one-parameter fit against six interior
+boundaries, not an independent validation. On a flat 4\,GiB map,
+\texttt{numa=fake=8} predicts eight 512\,MiB spans against numactl's
+511--512\,MB; no boundary dump exists for that run, so it is a size-only
+comparison.
+
+\subsection{$L\times N$ analytical sweep}
+Using the same verified splitter, we swept a flat range $[0,L)$ for
+$L=2$--64\,GiB on a 16\,MiB grid and $N\in\{2,4,8,16\}$ (15{,}896 runs).
+Across all runs every node pair has distance 10 (zero remote pairs). The
+splitter's intrinsic skew is bounded: maximum max/min node-size ratio is
+1.031 ($N=2$), 1.063 ($N=4$), 1.125 ($N=8$), and 1.25 ($N=16$), with worst
+Gini 0.0077/0.0152/0.0294/0.0556. Interior boundaries snap to 4\,GiB in
+5/18/50/129 runs for $N=2/4/8/16$; at least one leading ``big'' node gets its
+extra 32\,MiB in 1{,}987/2{,}979/3{,}475/3{,}723 runs. For a fully present
+8952\,MiB span with $N=4$, the splitter yields 2240/2240/2240/2232\,MiB
+(ratio 1.004), far from the archived 6456/832\,MiB span ratio (7.76).
+The archived asymmetry is thus dominated by the 3.13\,GiB present-map
+anomaly, while even normal remainder/snap skew exceeds 1.05 for 3\,\%
+($N=16$) of spans; a memory container must not assume equal node capacity.
+
+\subsection{Modern architecture contrast}
+The 2024 generic/arm64 proposals target the same idea with different
+mechanisms. Wang \emph{et al.}~\cite{wang2024numa} port the x86 splitter into
+\texttt{drivers/base/numa\_emulation.c} behind \texttt{CONFIG\_NUMA\_FAKE}
+for generic architectures (RISC-V, arm64); Canal and Ursulin~\cite{canal2024numa}
+post simpler equal-chunk generic emulation using
+\texttt{memblock\_start\_of\_DRAM()} and \texttt{memblock\_end\_of\_DRAM()},
+page-aligning each chunk and enabling \texttt{numa=fake=N} only when the
+machine has no NUMA node. Both are mailing-list patches without archived
+boot evidence here. Current CXL prototype testbeds take another route:
+\texttt{cxl\_test} emulates host bridges, switches, endpoints and mailboxes
+in-kernel for driver topology and decoder tests~\cite{cxltest}, rather than
+carving UMA memory into boot-time NUMA nodes. The x86 v3.3 splitter remains
+a lightweight, hardware-free way to exercise node-bound policies, but its
+all-local distance matrix cannot emulate CXL latency tiers.
 
 \subsection{2026 host check}
-The 2026 re-analysis host is a Linux 6.12.123 x86-64 guest with four virtual
-AMD EPYC 9R14 CPUs and 4\,GiB of memory; \texttt{Mems\_allowed\_list} is
-\texttt{0}, \texttt{/sys/devices/system/node} does not exist, and
-\texttt{/proc/self/numa\_maps} maps every mapping to \texttt{N0}. First-touch
-cost on fresh anonymous mappings (one write per 4\,KiB page) was
-2.90/2.78/2.73\,$\mu$s per page for 16/64/256\,MiB (median of five), with
-streaming read bandwidth 30.5/22.7/23.8\,GB/s. These runs verify that the
-pipeline works on a current kernel but are single-node and carry no NUMA
-claim; the container cannot expose a second node, so the 2012 archive
-remains the only multi-node evidence. Evidence files, parsers, replay model,
-derived tables, figures and manuscript sources are in the project repository.
+The 2026 host is a Linux 6.12.123 x86-64 guest (4 vCPU AMD EPYC 9R14, 4\,GiB);
+\texttt{Mems\_allowed\_list} is \texttt{0}, \texttt{/sys/devices/system/node}
+is absent, and \texttt{/proc/self/numa\_maps} maps every mapping to
+\texttt{N0}. It measured 2.90/2.78/2.73\,$\mu$s first-touch per 4\,KiB page
+(16/64/256\,MiB, median of five) and 30.5/22.7/23.8\,GB/s streaming read.
+These single-node runs carry no NUMA claim; the 2012 archive remains the
+only multi-node evidence.
 
 \section{Discussion and Limitations}
 \emph{What the emulation gives.} Fake nodes are real enough for the memory
-manager: they carry per-node sizes and zone statistics visible in
+manager: they carry per-node sizes and zone statistics in
 \texttt{numactl -{}-hardware} (Fig.~\ref{fig:layout}), appear in the
 pfn-to-node map, and can be referenced by cpuset \texttt{mems} and NUMA
-memory policies~\cite{rientjes2012fakenuma}. On a 32-bit kernel this provides
-a way to run node-aware code paths on a machine without NUMA. \emph{What it
-does not give.} Emulated nodes have no locality the scheduler could exploit:
-3.3 reports all pairs local, every node lists all CPUs, and node~0 is every
-CPU's local node, leaving automatic schemes such as
-AutoNUMA~\cite{corbet2012autonuma} no remote-access signal. The 32-bit run
-exposes only about 3.3\,GiB of an 8952\,MiB span and leaves node~3 with a
-6456\,MiB span and 822\,MB usable, distorting per-node capacity assumptions
-of a memory container. Support is also fragile: two of five boards never
-booted and one kernel variant lost device detection.
+policies~\cite{rientjes2012fakenuma}. \emph{What it does not give.} They
+have no locality the scheduler could exploit: 3.3-rc2 reports all pairs
+local, every node lists all CPUs, and node~0 is every CPU's local node,
+leaving automatic balancing schemes no remote-access signal. The 32-bit
+run exposes only 3.13\,GiB of an 8952\,MiB span, distorting per-node
+capacity assumptions; the sweep shows intrinsic splitter skew is much
+smaller, so this distortion is a present-map effect. Six trials stopped
+before kernel initialization with undiagnosed cause and no control boot,
+and the Atom boots left NUMA inactive without archived message or config;
+we draw no conclusion about emulation fragility from either.
 
-\emph{What would strengthen the work.} First, a board-level test on 32-bit
-and 64-bit ARM: no board in the archive runs \texttt{numa=fake}---the 3.3
-hook is x86-only~\cite{heo2011enable,wang2024numa}---so an arch/arm or arm64
-emulation path must be patched and brought up, after which per-node
-first-touch latency and bandwidth, mempolicy isolation and the OOM/LMK
-behaviour the study set out to address could be measured. Second, the raw
-e820/dmesg dump for the 3.3-rc2 sessions would turn the reconstructed
-range $[0,L)$ from an interval into a value. Third, repeated runs with
-recorded workloads would replace the single \texttt{numastat} snapshots with
-distributions. We state these gaps rather than extrapolating.
+\emph{What would strengthen the work.} A board-level ARM test: no board in
+the archive runs \texttt{numa=fake}---the 3.3 hook is
+x86-only~\cite{heo2011enable,wang2024numa}---so an arch/arm or arm64 path
+must be patched and brought up before measuring per-node latency, bandwidth,
+mempolicy isolation and OOM/LMK behaviour. The raw e820/dmesg dump and boot
+cmdline would resolve the 32-bit anomaly and fix $L$; repeated runs with
+recorded workloads would replace single \texttt{numastat} snapshots.
 
 \emph{Provenance.} Every quantitative figure comes from the archived logs,
-the archived 3.3 source snapshot or the 2026 host probe. The 64-bit node
-boundaries were transcribed from a photographed console
-(\texttt{numa-64bit-success-node-4.jpg}, SHA-256 in the repository); the
-other tables come from text logs preserved in the repository. The archive is
-from 2012 and the kernel has since moved (NUMA balancing, memory tiering);
-we make no claim about current mainline beyond the analyzed snapshot.
+upstream v3.3-rc2 source, the replay/sweep scripts, or the 2026 host probe.
+The 64-bit boundaries were transcribed from a photographed console
+(\texttt{numa-64bit-success-node-4.jpg}, SHA-256
+\texttt{deeeb44c\ldots4fdfb8ed}, full value in
+\texttt{data/derived/screenshot\_transcripts.md}).
+
+\section*{Data and Code Availability}
+The artifact snapshot at \url{https://github.com/leemgs/numa-emulation-uma}
+(commit \texttt{c9a7240}) contains the 2012 logs and configs, replay and
+$L\times N$ sweep scripts, derived tables, figures, and the SHA-256 manifest
+(\texttt{data/derived/sha256sums.txt}); manuscript sources are in the
+repository.
 
 \section{Conclusion}
 Linux's \texttt{numa=fake} turns a UMA machine into memory-only nodes, and
-the 2012 archive shows it working on 32-bit x86 on two of five boards. Its
-topology is asymmetric, all-local and CPU-complete in every node: a usable
-vehicle for node-bound memory containers and code-path testing, but not for
-remote-access effects. The replay and released artifacts make the archived
-results reproducible; board-level ARM measurements with a patched arch/arm
-emulation path are the natural next step.
+the 2012 archive shows it working on 32-bit x86 on two of five machines,
+with one boot whose present map captured only 3.13\,GiB. Its topology is
+all-local and CPU-complete in every node: useful for node-bound memory
+containers and code-path testing, but not for remote-access effects. The
+replay and sweep separate the splitter's bounded intrinsic skew from the
+archived 32-bit anomaly; board-level ARM measurements remain the next step.
 
 \section*{Acknowledgments}
-\emph{AI usage disclosure.} During the preparation of this work, the author
-used Pickle, an AI assistant, for the following tasks: parsing the archived
-logs and configuration files, implementing the analysis and replay scripts,
-generating the figures, looking up and verifying bibliographic references,
-and drafting and formatting the manuscript text. All measurements come from
-the archived 2012 logs and the 2026 host probe executed by the published
-scripts; the author reviewed and verified the content and takes full
-responsibility for the work.
+\emph{AI usage disclosure.} The author used Pickle, an AI assistant, in all
+sections for drafting/formatting, and in Sections III--VI for log/config
+parsing, analysis, replay and sweep scripts, figures, and reference lookup
+and verification. All measurements come from the archived logs and 2026 host
+probe executed by the published scripts; the author reviewed and verified
+the content and takes full responsibility for the work.
 
 
 \bibliographystyle{IEEEtran}
