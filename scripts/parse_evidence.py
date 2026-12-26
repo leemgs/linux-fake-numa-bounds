@@ -264,7 +264,7 @@ def parse_i7_session() -> dict:
     uname = re.search(r"Linux (\S+) (\S+) .* (\S+) \S+ \S+ \S+ GNU/Linux", text)
     m = re.search(r"dmesg \| grep Faking(.*?)\[invain@dev ~\]\$ numactl --hardware", text, re.S)
     numactl_block = m.group(1) if m else ""
-    m2 = re.search(r"numactl --hardware(.*?)\[invain@dev config-file-linux-3\]\$", text, re.S)
+    m2 = re.search(r"numactl\s+--hardware(.*?)\[invain@dev", text, re.S)
     numactl_text = m2.group(1) if m2 else ""
     m3 = re.search(r"numastat\s*\n(.*?)\[invain@dev", text, re.S)
     numastat_text = m3.group(1) if m3 else ""

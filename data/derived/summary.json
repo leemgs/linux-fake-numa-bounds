@@ -112,13 +112,48 @@
       6456
     ],
     "node_span_total_mb": 8952,
-    "numactl_sizes_mb": [],
-    "numactl_sizes_total_mb": 0,
+    "numactl_sizes_mb": [
+      831,
+      832,
+      832,
+      822
+    ],
+    "numactl_sizes_total_mb": 3317,
     "memtotal_kb": 3282192,
     "hightotal_kb": 2474932,
     "lowtotal_kb": 807260,
-    "cpus_per_node": [],
-    "distance_rows": {},
+    "cpus_per_node": [
+      8,
+      8,
+      8,
+      8
+    ],
+    "distance_rows": {
+      "0": [
+        10,
+        10,
+        10,
+        10
+      ],
+      "1": [
+        10,
+        10,
+        10,
+        10
+      ],
+      "2": [
+        10,
+        10,
+        10,
+        10
+      ],
+      "3": [
+        10,
+        10,
+        10,
+        10
+      ]
+    },
     "numastat": {
       "nodes": [
         0,
