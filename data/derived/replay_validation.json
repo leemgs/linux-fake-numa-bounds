@@ -229,7 +229,7 @@
     ],
     "prediction_if_32bit_sees_full_8952mb": {
       "present_ranges": [
-        "0x0-0x100000000",
+        "0x0-0xd0000000 (3327 MiB)",
         "0x100000000-0x22f800000"
       ],
       "predicted_spans_mb": [
