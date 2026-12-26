@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import csv
 import json
+import random
 import sys
 from pathlib import Path
 
@@ -108,6 +109,7 @@ def _split_core(
                 "node": nid,
                 "start_mib": s // MB,
                 "end_mib": end // MB,
+                "pre_snap_mib": pre_snap // MB,
                 "span_mib": (end - s) // MB,
                 "usable_mib": ((end - s) - mem_hole_size(present, s, end)) // MB,
                 "snap_branch": snap_branch,
@@ -335,7 +337,7 @@ def holey_sweep_metrics() -> dict:
             sp = [n["span_mib"] for n in nodes]
             r = max(us) / min(us)
             sr = max(sp) / min(sp)
-            if r > max_ratio:
+            if r >= max_ratio - 1e-12:
                 max_ratio, max_at = r, X
             if sr > max_span_ratio:
                 max_span_ratio, max_span_at = sr, X
@@ -383,6 +385,418 @@ def threshold_table() -> dict:
             if S and 32.0 / S <= 0.05:
                 best = N
         out[f"{total_gib}g"] = {"max_N_for_5pct": best}
+    return out
+
+
+# --------------------------------------------------------------------------
+# R4: closed-form usable-size theorem checks (Theorem 1 in the letter)
+#   q = 32 MiB, P present, S = q*floor(floor(P/N)/q), b = floor(N*(floor(P/N)-S)/q),
+#   rho = P - N*S - b*q < q.  t_i = S+q for i<b else S; Lambda = sum_{i<N-1}(t_i-u_i).
+#   For maps with exactly N nodes:  u_{N-1} = S + rho + Lambda.
+# --------------------------------------------------------------------------
+def _theorem_terms(P_mib: int, N: int) -> tuple[int, int, int]:
+    raw = P_mib // N
+    S = (raw // 32) * 32
+    b = ((raw - S) * N) // 32
+    rho = P_mib - N * S - b * 32
+    return S, b, rho
+
+
+def uniform_split_modern_x86(present, max_addr: int, nr_nodes: int) -> list[dict]:
+    """Port of the *uniform* branch of split_nodes_size_interleave_uniform()
+    (``numa=fake=<N>U``, v6.12 and v7.4).
+
+    ``uniform_size(max_addr, addr, 0, nr_nodes)`` ignores holes (hole=0), each
+    node is ``size`` bytes, the snap has the same hole-blind predicate and the
+    absorb branch is skipped (``&& !uniform``).
+    """
+    top = max_addr
+    size = ((top >> PAGE_SHIFT) // nr_nodes) << PAGE_SHIFT
+    min_size = max(size, FAKE_NODE_MIN_SIZE)
+    min_size = ((min_size + FAKE_NODE_MIN_SIZE - 1) // FAKE_NODE_MIN_SIZE) * FAKE_NODE_MIN_SIZE
+    if size < min_size:
+        size = min_size
+    size = (size // FAKE_NODE_MIN_SIZE) * FAKE_NODE_MIN_SIZE
+    nodes: list[dict] = []
+    cur = 0
+    nid = 0
+    while cur < top:
+        start = cur
+        end = start + size
+        snap_branch = False
+        if end < DMA32_END and DMA32_END - end - mem_hole_size(present, end, DMA32_END) < FAKE_NODE_MIN_SIZE:
+            snap_branch = True
+            end = DMA32_END
+        end = min(end, top)
+        nodes.append(
+            {
+                "node": nid,
+                "start_mib": start // MB,
+                "end_mib": end // MB,
+                "span_mib": (end - start) // MB,
+                "usable_mib": ((end - start) - mem_hole_size(present, start, end)) // MB,
+                "snap_branch": snap_branch,
+            }
+        )
+        cur = end
+        nid += 1
+    return nodes
+
+
+def _random_holey_map(rng, single_hole: bool = False, hole_end_mib: int | None = None):
+    N = rng.choice([2, 3, 4, 5, 6, 7, 8, 12, 16])
+    top_mib = rng.choice([2048, 3072, 4096, 6144, 8192, 12288, 16384, 20480])
+    if single_hole:
+        h0 = rng.randrange(32, top_mib - 32, 32)
+        if hole_end_mib is None:
+            g = rng.choice([16, 32, 64, 128, 256, 512, 768, 1024, 1536, 2048, 3072, 4096])
+            h1 = min(top_mib, h0 + g)
+        else:
+            h1 = hole_end_mib
+        if h1 <= h0 or h1 >= top_mib:
+            return N, top_mib, None
+        holes = [(h0, h1)]
+    else:
+        nh = rng.randint(0, 4)
+        holes = []
+        for _ in range(nh):
+            a = rng.randrange(64, top_mib - 64, 16)
+            b = min(top_mib, a + rng.choice([16, 32, 64, 128, 256, 512, 768, 1024, 2048, 4096]))
+            if b > a:
+                holes.append((a, b))
+        holes.sort()
+    merged: list[tuple[int, int]] = []
+    for a, b in holes:
+        if merged and a <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], b))
+        else:
+            merged.append((a, b))
+    present = []
+    cur = 0
+    for a, b in merged:
+        if a > cur:
+            present.append((cur * MB, a * MB))
+        cur = b
+    if cur < top_mib:
+        present.append((cur * MB, top_mib * MB))
+    if not present:
+        return N, top_mib, None
+    return N, top_mib, present
+
+
+def theorem_checks() -> dict:
+    """Numerically check every clause of Theorem 1 (flat / PCI hole / single hole /
+    hole ending at the anchor / random multi-hole maps)."""
+    out: dict = {"flat": {}, "pci_hole": {}, "single_hole_scan": {},
+                 "anchor_hole_scan": {}, "random_multi_hole": {},
+                 "uniform_mode": {}, "snap_predicate": {}}
+
+    # ---- (a) flat sweep: exact formula, tightness -------------------------
+    grid = list(range(2048, 65536 + 1, 16))
+    extra = [3327, 8183, 8952, 12289, 16385]
+    Ls = sorted(set(grid + extra))
+    for N in (2, 4, 8, 16):
+        formula_ok = True
+        attained = 0
+        max_ratio = 0.0
+        for L in Ls:
+            nodes, meta = split_legacy_v33_x86([(0, L * MB)], L * MB, N)
+            S, b, rho = _theorem_terms(L, N)
+            us = [n["usable_mib"] for n in nodes]
+            exp = [S + 32 if i < b else S for i in range(N - 1)] + [S + rho]
+            if us != exp:
+                formula_ok = False
+            r = max(us) / min(us)
+            max_ratio = max(max_ratio, r)
+            if b > 0 and abs(r - (1 + 32.0 / S)) < 1e-12:
+                attained += 1
+        out["flat"][str(N)] = {
+            "runs": len(Ls),
+            "formula_u_i_equals_target_and_last_S_plus_rho": formula_ok,
+            "max_usable_ratio": round(max_ratio, 4),
+            "runs_attaining_1_plus_q_over_S": attained,
+            "lambda_always_zero": formula_ok,
+        }
+
+    # ---- (b) PCI hole ending at the anchor (present [0,3)+[4,4+X) GiB) ----
+    xs = list(range(16, 32 * 1024 + 1, 16))
+    for N in (2, 4, 8, 16):
+        exceed_flat = 0
+        max_ratio = 0.0
+        max_at = None
+        max_lam = -10**9
+        lam_at = None
+        snap_branch_runs = 0
+        snap_applied_runs = 0
+        k_ne_n = 0
+        min_u_ge_s = True
+        nonlast_le_sq = True
+        eq_bound_runs = 0
+        max_span = 0.0
+        span_at = None
+        for X in xs:
+            present = [(0, 3 * GIB), (4 * GIB, (4096 + X) * MB)]
+            P = 3072 + X
+            S, b, rho = _theorem_terms(P, N)
+            nodes, meta = split_legacy_v33_x86(present, (4096 + X) * MB, N)
+            us = [n["usable_mib"] for n in nodes]
+            sp = [n["span_mib"] for n in nodes]
+            if len(nodes) != N:
+                k_ne_n += 1
+            if any(u < S for u in us):
+                min_u_ge_s = False
+            if any(u > S + 32 for u in us[:-1]):
+                nonlast_le_sq = False
+            lam = us[-1] - S - rho
+            if lam > max_lam:
+                max_lam, lam_at = lam, X
+            if any(n["snap_branch"] for n in nodes):
+                snap_branch_runs += 1
+            if any(n["snap_applied"] for n in nodes):
+                snap_applied_runs += 1
+            r = max(us) / min(us)
+            if r > 1 + 32.0 / S + 1e-12:
+                exceed_flat += 1
+            if r >= max_ratio - 1e-12:
+                max_ratio, max_at = r, {"X_mib": X, "S_mib": S, "big": b, "rho_mib": rho, "usable_mib": us}
+            if abs(r - (1 + (32.0 + rho) / S)) < 1e-12:
+                eq_bound_runs += 1
+            sr = max(sp) / min(sp)
+            if sr > max_span:
+                max_span, span_at = sr, X
+        out["pci_hole"][str(N)] = {
+            "runs": len(xs),
+            "runs_exceeding_flat_bound": exceed_flat,
+            "max_usable_ratio": round(max_ratio, 4),
+            "max_usable_ratio_case": max_at,
+            "max_lambda_mib": max_lam,
+            "max_lambda_at_X_mib": lam_at,
+            "lambda_le_q": max_lam <= 32,
+            "min_u_ge_S": min_u_ge_s,
+            "nonlast_le_S_plus_q": nonlast_le_sq,
+            "nodes_equal_N": k_ne_n == 0,
+            "snap_branch_runs": snap_branch_runs,
+            "snap_applied_runs": snap_applied_runs,
+            "runs_attaining_1_plus_q_plus_rho_over_S": eq_bound_runs,
+            "max_span_ratio": round(max_span, 4),
+            "max_span_ratio_at_X_mib": span_at,
+        }
+
+    # ---- (c) single hole at an arbitrary position (hole end != anchor) ----
+    rng = random.Random(4242)
+    worst_lam = -10**9
+    worst_lam_ex = None
+    worst_ratio = 0.0
+    worst_ratio_ex = None
+    kdiff = 0
+    runs = 0
+    for _ in range(20000):
+        N, top_mib, present = _random_holey_map(rng, single_hole=True)
+        if present is None:
+            continue
+        P = sum((b - a) // MB for a, b in present)
+        if P < 1024:
+            continue
+        S, b, rho = _theorem_terms(P, N)
+        if S < 64:
+            continue
+        nodes, meta = split_legacy_v33_x86(present, top_mib * MB, N)
+        if len(nodes) != N:
+            kdiff += 1
+            continue
+        runs += 1
+        us = [n["usable_mib"] for n in nodes]
+        lam = us[-1] - S - rho
+        if lam > worst_lam:
+            worst_lam = lam
+            worst_lam_ex = {"N": N, "top_mib": top_mib, "P_mib": P, "S_mib": S, "big": b,
+                            "rho_mib": rho, "usable_mib": us,
+                            "present_mib": [[a // MB, c // MB] for a, c in present]}
+        r = max(us) / min(us)
+        if r > worst_ratio:
+            worst_ratio = r
+            worst_ratio_ex = {"N": N, "top_mib": top_mib, "P_mib": P, "S_mib": S, "usable_mib": us,
+                              "present_mib": [[a // MB, c // MB] for a, c in present]}
+    out["single_hole_scan"] = {
+        "runs_with_N_nodes": runs,
+        "runs_with_other_node_count": kdiff,
+        "max_lambda_mib": worst_lam,
+        "lambda_le_2q": worst_lam <= 64,
+        "worst_lambda_case": worst_lam_ex,
+        "max_usable_ratio": round(worst_ratio, 4),
+        "worst_ratio_case": worst_ratio_ex,
+    }
+
+    # ---- (d) single hole whose lower edge is q-aligned and upper edge is B --
+    worst_lam = -10**9
+    worst_lam_ex = None
+    worst_ratio = 0.0
+    kdiff = 0
+    runs = 0
+    for N in (2, 3, 4, 5, 6, 7, 8, 12, 16):
+        for H0 in range(32, 4096, 32):
+            for X in (16, 64, 128, 256, 496, 512, 1024, 2048, 4096):
+                present = [(0, H0 * MB), (4096 * MB, (4096 + X) * MB)]
+                P = H0 + X
+                if P < 512:
+                    continue
+                S, b, rho = _theorem_terms(P, N)
+                if S < 64:
+                    continue
+                nodes, meta = split_legacy_v33_x86(present, (4096 + X) * MB, N)
+                if len(nodes) != N:
+                    kdiff += 1
+                    continue
+                runs += 1
+                us = [n["usable_mib"] for n in nodes]
+                lam = us[-1] - S - rho
+                if lam > worst_lam:
+                    worst_lam = lam
+                    worst_lam_ex = {"N": N, "H0_mib": H0, "X_mib": X, "P_mib": P, "S_mib": S,
+                                    "big": b, "rho_mib": rho, "usable_mib": us}
+                worst_ratio = max(worst_ratio, max(us) / min(us))
+    out["anchor_hole_scan"] = {
+        "runs_with_N_nodes": runs,
+        "runs_with_other_node_count": kdiff,
+        "max_lambda_mib": worst_lam,
+        "lambda_le_q": worst_lam <= 32,
+        "worst_lambda_case": worst_lam_ex,
+        "max_usable_ratio": round(worst_ratio, 4),
+    }
+
+    # ---- (e) random multi-hole maps: Lambda <= b*q, node-count drift ----
+    rng = random.Random(999)
+    runs = 0
+    kdiff = 0
+    lam_ok = True
+    worst_lam = -10**9
+    worst_lam_ex = None
+    worst_ratio = 0.0
+    worst_ratio_ex = None
+    min_u_ok = True
+    for _ in range(12000):
+        N, top_mib, present = _random_holey_map(rng)
+        if present is None:
+            continue
+        P = sum((b - a) // MB for a, b in present)
+        if P < 1024:
+            continue
+        S, b, rho = _theorem_terms(P, N)
+        if S < 64:
+            continue
+        nodes, meta = split_legacy_v33_x86(present, top_mib * MB, N)
+        us = [n["usable_mib"] for n in nodes]
+        if any(u < S for u in us):
+            min_u_ok = False
+        if len(nodes) != N:
+            kdiff += 1
+            continue
+        runs += 1
+        lam = us[-1] - S - rho
+        if lam > b * 32:
+            lam_ok = False
+        if lam > worst_lam:
+            worst_lam = lam
+            worst_lam_ex = {"N": N, "top_mib": top_mib, "P_mib": P, "S_mib": S, "big": b,
+                            "rho_mib": rho, "usable_mib": us}
+        r = max(us) / min(us)
+        if r > worst_ratio:
+            worst_ratio = r
+            worst_ratio_ex = {"N": N, "len_nodes": len(nodes), "P_mib": P, "S_mib": S, "usable_mib": us}
+    out["random_multi_hole"] = {
+        "trials": 12000,
+        "runs_with_N_nodes": runs,
+        "runs_with_other_node_count": kdiff,
+        "min_u_ge_S": min_u_ok,
+        "lambda_le_bq": lam_ok,
+        "max_lambda_mib": worst_lam,
+        "worst_lambda_case": worst_lam_ex,
+        "max_usable_ratio_when_N_nodes": round(worst_ratio, 4),
+    }
+
+    # ---- (f) uniform mode numa=fake=<N>U on the x86 8 GiB PCI-hole map ---
+    present = [(0, 3 * GIB), (4 * GIB, 8 * GIB)]
+    for N in (4,):
+        un = uniform_split_modern_x86(present, 8 * GIB, N)
+        us = [n["usable_mib"] for n in un]
+        out["uniform_mode"][f"x86_8g_pci_hole_N{N}"] = {
+            "spans_mib": [n["span_mib"] for n in un],
+            "usable_mib": us,
+            "usable_max_min": round(max(us) / min(us), 4),
+            "default_splitter_usable_max_min": 1.0,
+        }
+
+    # ---- (g) closed-form snap predicate: fires iff end < B and
+    #          present([end, B)) < q.  For one hole [H0, B) this is
+    #          end in (H0 - q, B).  Checked against snap_branch of every node.
+    h0_mib = 3072
+    b_mib = 4096
+    pred_ok = True
+    pred_runs = 0
+    fired = 0
+    pre_snap_values = set()
+    for X in xs:
+        present = [(0, 3 * GIB), (4 * GIB, (4096 + X) * MB)]
+        for N in (2, 4, 7, 8, 16):
+            nodes, meta = split_legacy_v33_x86(present, (4096 + X) * MB, N)
+            for n in nodes:
+                e = n["pre_snap_mib"]
+                closed = (h0_mib - 32) < e < b_mib
+                if closed != n["snap_branch"]:
+                    pred_ok = False
+                pred_runs += 1
+                if n["snap_branch"]:
+                    fired += 1
+                    pre_snap_values.add(e)
+    out["snap_predicate"] = {
+        "rule": "snap fires iff end < B and present([end, B)) < q; for one hole [H0, B) this is end in (H0 - q, B)",
+        "pci_nodes_checked": pred_runs,
+        "closed_form_matches_snap_branch_everywhere": pred_ok,
+        "pci_nodes_with_snap_branch": fired,
+        "pci_pre_snap_ends_that_fired_mib": sorted(pre_snap_values),
+    }
+    # the N=7 example of Table II: record the node that snaps
+    nodes, meta = split_legacy_v33_x86([(0, 3 * GIB), (4 * GIB, 8 * GIB)], 8 * GIB, 7)
+    for n in nodes:
+        if n["snap_branch"]:
+            out["snap_predicate"]["pci_n7_snap_node"] = {
+                "node": n["node"],
+                "pre_snap_mib": n["pre_snap_mib"],
+                "end_mib": n["end_mib"],
+                "present_in_pre_snap_to_B_mib": (4096 - n["pre_snap_mib"])
+                - mem_hole_size([(0, 3 * GIB), (4 * GIB, 8 * GIB)], n["pre_snap_mib"] * MB, 4096 * MB)
+                // MB,
+            }
+    return out
+
+
+def arm64_zone_checks() -> dict:
+    """ARM64: numa_emu_dma_end() = DRAM start + 4 GiB vs the real zone limit.
+
+    arch/arm64/mm/init.c (v6.12): dma32_phys_limit = max_zone_phys(DMA_BIT_MASK(32))
+    = min(4 GiB, end_of_DRAM); arm64_dma_phys_limit <= 4 GiB when DRAM starts below
+    4 GiB (zone_dma_limit clamped to U32_MAX).
+    """
+    out = {"dram_base_hex": hex(ARM_DRAM_BASE), "dram_base_gib": ARM_DRAM_BASE // GIB}
+    for gib in (4, 8):
+        top = ARM_DRAM_BASE + gib * GIB
+        zone_limit = min(4 * GIB, top)                    # max_zone_phys(DMA_BIT_MASK(32))
+        anchor = ARM_DRAM_BASE + 4 * GIB                  # numa_emu_dma_end(), arch_numa
+        guard = min(anchor, 4 * GIB)                      # one-condition cap to the zone edge
+        nodes, meta = split_modern_arch_numa([(ARM_DRAM_BASE, top)], 4)
+        ends = [n["end_mib"] * MB for n in nodes]
+        straddle = any(n["start_mib"] * MB < zone_limit < n["end_mib"] * MB for n in nodes)
+        out[f"virt_{gib}g_N4"] = {
+            "dram_range_gib": [ARM_DRAM_BASE // GIB, top // GIB],
+            "numa_emu_dma_end_gib": anchor // GIB,
+            "real_zone_dma32_limit_gib": zone_limit // GIB,
+            "anchor_minus_zone_gib": (anchor - zone_limit) // GIB,
+            "guard_anchor_gib": guard // GIB,
+            "node_spans_mib": [n["span_mib"] for n in nodes],
+            "node_end_gib": [e // GIB for e in ends],
+            "node_straddles_real_zone_limit": straddle,
+            "snap_applied": any(n["snap_applied"] for n in nodes),
+        }
     return out
 
 
@@ -459,6 +873,8 @@ def main() -> None:
     holey = holey_sweep_metrics()
     cma_p = cma_straddle_probability()
     thresholds = threshold_table()
+    theorem = theorem_checks()
+    arm64z = arm64_zone_checks()
 
     out = {
         "models": {
@@ -470,6 +886,8 @@ def main() -> None:
         "holey_sweep_x86_pci_hole": holey,
         "cma_straddle_probability": cma_p,
         "thresholds_for_5pct_flat_bound": thresholds,
+        "theorem": theorem,
+        "arm64_zone": arm64z,
         "scenarios": scenarios,
     }
     OUT.mkdir(parents=True, exist_ok=True)

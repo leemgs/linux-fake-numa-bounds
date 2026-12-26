@@ -1,6 +1,6 @@
 {
   "checked": "2026-12-26",
-  "anchors_total": 46,
+  "anchors_total": 55,
   "anchors_failed": 0,
   "all_pass": true,
   "anchors": [
@@ -190,7 +190,28 @@
       "version": "v6.12",
       "file": "mm/numa_emulation.c",
       "needle": "if (strchr(emu_cmdline, 'U')) {",
-      "claim": "uniform mode numa=fake=N U added in the generic code",
+      "claim": "uniform mode numa=fake=<N>U is ALREADY in v6.12 (not added in v7.4)",
+      "pass": true
+    },
+    {
+      "version": "v6.12",
+      "file": "mm/numa_emulation.c",
+      "needle": "min_size = uniform_size(max_addr, addr, 0, nr_nodes);",
+      "claim": "uniform split sizes nodes by physical capacity and ignores holes (hole = 0)",
+      "pass": true
+    },
+    {
+      "version": "v6.12",
+      "file": "mm/numa_emulation.c",
+      "needle": "\t\t\t\t\t&& !uniform)",
+      "claim": "uniform split skips the absorb branch",
+      "pass": true
+    },
+    {
+      "version": "v6.12",
+      "file": "Documentation/admin-guide/kernel-parameters.txt",
+      "needle": "numa=fake=<N>U",
+      "claim": "numa=fake=<N>U (no space) documented for ARM64/RISCV/X86 already in v6.12",
       "pass": true
     },
     {
@@ -285,10 +306,52 @@
       "pass": true
     },
     {
+      "version": "v6.12",
+      "file": "arch/x86/kernel/setup.c",
+      "needle": "dma_contiguous_reserve(max_pfn_mapped << PAGE_SHIFT);",
+      "claim": "x86 default CMA limit is the mapped top (> 4 GiB): bottom-up allocation starts at absolute 4 GiB",
+      "pass": true
+    },
+    {
+      "version": "v6.12",
+      "file": "arch/arm64/mm/init.c",
+      "needle": "max_zone_phys(DMA_BIT_MASK(32));",
+      "claim": "arm64 ZONE_DMA32 limit = min(4 GiB, end_of_DRAM) -- absolute, not DRAM-relative",
+      "pass": true
+    },
+    {
+      "version": "v6.12",
+      "file": "arch/arm64/mm/init.c",
+      "needle": "if (memblock_start_of_DRAM() < U32_MAX)",
+      "claim": "max_zone_phys() clamps the zone limit to absolute 4 GiB when DRAM starts below 4 GiB",
+      "pass": true
+    },
+    {
+      "version": "v6.12",
+      "file": "arch/arm64/mm/init.c",
+      "needle": "dma_contiguous_reserve(arm64_dma_phys_limit);",
+      "claim": "arm64 default CMA is placed below the DMA limit (<= 4 GiB absolute), not bottom-up from 4 GiB",
+      "pass": true
+    },
+    {
+      "version": "v6.12",
+      "file": "kernel/dma/contiguous.c",
+      "needle": "ret = cma_declare_contiguous(base, size, limit, 0, 0, fixed,",
+      "claim": "dma_contiguous_reserve_area() passes the arch limit to cma_declare_contiguous()",
+      "pass": true
+    },
+    {
       "version": "v7.4",
       "file": "mm/numa_emulation.c",
       "needle": "ret = fix_pxm_node_maps(max_emu_nid);",
       "claim": "v7.4 remaps pxm/node maps for later physical-node hotplug (63db8170bf34, v6.14)",
+      "pass": true
+    },
+    {
+      "version": "v7.4",
+      "file": "mm/numa_emulation.c",
+      "needle": "nr_created = ret - nid;",
+      "claim": "v7.4 fixes the uniform-split under-allocation check (3a3fc1dfd6a9)",
       "pass": true
     },
     {
@@ -339,9 +402,12 @@
     "v3.3-rc2/mm/page_alloc.c": "b9cc4440d90b85195a491b59039e1d11369baa87cd9e2bb0b747753ce7d134fa",
     "v3.3-rc2/mm/vmstat.c": "58fd01bed5b6a42b507a9c44d5e18134b013d53dc4c428363f49b4015b10e5c6",
     "v6.12/Documentation/admin-guide/kernel-parameters.txt": "90ac4cb391dd8c15b96fbe01582de301d879a28e5d45872f1529bd602bdc9ed8",
+    "v6.12/arch/arm64/mm/init.c": "ab2960d782ccaebdaaa333666ca9667df39629c8c5e35dcaf089a171bb0cbebc",
+    "v6.12/arch/x86/kernel/setup.c": "9d102eba924d0e4ed1d3b76f0bb5c8dde726972316fb71ad80845bbbe6c5bf28",
     "v6.12/arch/x86/mm/numa.c": "f5c14284f853278dfb778fbffcdd965911836371703d3aa34dc8b85d5ce0c8bb",
     "v6.12/drivers/base/arch_numa.c": "a27ed2fbf05e6ab7b8b7b1467c604fd752db5d00dd7b950a732e0f64217fc934",
     "v6.12/include/linux/numa_memblks.h": "3014a190c776d7fc17a217c727a60c86b3e2ac87a7ff5bb30bfa0846c23b0339",
+    "v6.12/kernel/dma/contiguous.c": "bc6be1bf1f0c79c2659e37e44374a538ed5a9ce60fef9bb18a964f3f8d952a58",
     "v6.12/mm/Kconfig": "ac9a30052cb8437d957fc25cfcc7032a66f57975327bb6566de7903e6b4c21b1",
     "v6.12/mm/cma.c": "ac5623b37949046f5da623d809047a8016b4b5e820def4987fa58acb970b06d6",
     "v6.12/mm/mm_init.c": "be16002f99c4fe1b26067bc73f01ee79a649f8176c4f84ec9598c29cedb20b30",

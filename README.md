@@ -5,7 +5,7 @@
 Geunsik Lim · Samsung Electronics · <leemgs@gmail.com>
 
 Artifact snapshot for a 4-page IEEE Computer Architecture Letters (CAL) manuscript
-(tag `cal-r3`). It contains the archived 2012 boot evidence, verbatim upstream
+(tag `cal-r4`). It contains the archived 2012 boot evidence, verbatim upstream
 Linux source snapshots (v3.3-rc2, v6.12, v7.4) with an anchor-check script, the
 replay of the v3.3-rc2 x86 splitter, the analytical `L × N` sweep, a dual-splitter
 model of the legacy v3.3-rc2 splitter and the generic `mm/numa_emulation.c`
@@ -129,9 +129,11 @@ Target: IEEE Computer Architecture Letters (CAL, `LCA`), **Traditional (subscrip
 (do not select Open Access; 2026 hybrid OA APC is $2,800). Submitted letters must be **4 pages or
 fewer including all figures, tables, and references**; submissions exceeding this are returned
 without review. Mandatory Overlength Page Charges are **$220/page** for accepted final layouts
-exceeding 4 pages. The compiled `paper/main.pdf` is **4 pages exact** (`cal-r3`). See
-`notes/cal-submission-checklist.md` for policy links and the cover-letter draft, and
-`notes/cal-r3-response-matrix.md` for the point-by-point response to the R2 blind review.
+exceeding 4 pages. The compiled `paper/main.pdf` is **4 pages exact** (`cal-r4`, which fixes the R3 review's
+W1--W5 and adds Theorem 1 (closed-form usable-size envelope), the exact snap predicate and
+the ARM64 anchor/CMA guard). See `notes/cal-submission-checklist.md` for policy links and
+the cover-letter draft, `notes/cal-r4-response-matrix.md` for the point-by-point response to
+the R3 blind review, and `notes/cal-r3-response-matrix.md` for R2.
 
 ## License
 

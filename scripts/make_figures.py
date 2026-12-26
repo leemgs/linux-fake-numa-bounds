@@ -103,9 +103,14 @@ def fig1_node_layout() -> None:
             if not lane["big_label"] and span >= 700:
                 # Narrow 832 MiB spans show only the node id; sizes are in the caption.
                 label = f"{name}\n{span:.0f}" if span >= 1500 else name.lstrip("n")
+                # Lane (b): keep the two-line n1 label clear of the hatched
+                # absent-hole band drawn along the bottom edge of its bar.
+                label_y = y
+                if idx == 1 and start < 3327 < start + span:
+                    label_y = y + 0.08
                 ax.text(
                     start + span / 2,
-                    y,
+                    label_y,
                     label,
                     ha="center",
                     va="center",
@@ -119,14 +124,14 @@ def fig1_node_layout() -> None:
         ylabels.append(lane["label"])
 
     # 64-bit lane (now the middle lane, y=1): mark the [3327, 4096) MiB absent
-    # hole that sits inside node 1's [2048, 4864) span as a hatched strip on
-    # top of the bar (keeps the node label readable).
+    # hole that sits inside node 1's [2048, 4864) span as a hatched strip along
+    # the bottom edge of the bar so the node label stays legible.
     y64 = len(lanes) - 1 - 1
     ax.add_patch(
         Rectangle(
-            (3327, y64 + lane_h / 2 - lane_h * 0.30),
+            (3327, y64 - lane_h / 2),
             4096 - 3327,
-            lane_h * 0.30,
+            lane_h * 0.24,
             facecolor="white",
             edgecolor="black",
             hatch="////",
