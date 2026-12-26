@@ -73,7 +73,7 @@
 
 | 리뷰 문장 | 지적 | 개정 내용 | 위치 / 증거 | 잔여 리스크 |
 |---|---|---|---|---|
-| "아티팩트 저장소가 private until submission이라 심사 시점에 확인 불가" | W4 | 저장소 URL·artifact commit `c9a7240`·SHA-256 manifest(`data/derived/sha256sums.txt`) 명시. README/체크리스트에 repo 공개 필요성을 적시. **현재 GitHub 저장소는 아직 private 상태**이므로 투고 전 공개 전환이 저자 행동으로 필요. | footnote p.1; Data and Code Availability p.4; README; `notes/cal-submission-checklist.md` | 저장소 공개 전환은 미완료(저자 동의/행동 필요). |
+| "아티팩트 저장소가 private until submission이라 심사 시점에 확인 불가" | W4 | 저장소 URL·artifact commit `3bafdb2`·SHA-256 manifest(`data/derived/sha256sums.txt`) 명시. README/체크리스트에 repo 공개 필요성을 적시. **현재 GitHub 저장소는 아직 private 상태**이므로 투고 전 공개 전환이 저자 행동으로 필요. | footnote p.1; Data and Code Availability p.4; README; `notes/cal-submission-checklist.md` | 저장소 공개 전환은 미완료(저자 동의/행동 필요). |
 | "raw e820 맵이 아카이브에 없어 L을 적합" | 한계 | V-A에서 1-파라미터 적합임을 명시하고, 민감도(L=3303/3328)와 32-bit/64-bit 단독 구간을 제공. | V-A; `replay_validation.json` | 여전히 e820 원본 부재. |
 | "64-bit 경계는 사진 콘솔 1장에서 전사" | 증거 한계 | Fig/Provenance에 사진 파일명, SHA-256 앞·뒤(`deeeb44c…4fdfb8ed`), 전체 값 위치(`screenshot_transcripts.md`) 명시. | VI Provenance; `data/derived/screenshot_transcripts.md` | 사진 원본 이미지는 저장소에 미커밋(전사문만 커밋). |
 | "2026 host check는 단일 노드 컨테이너라 NUMA 증거 아님" | 과대 해석 방지 | V-D에서 단일 노드·`Mems_allowed_list=0`·`/sys/devices/system/node` 없음 명시. "single-node runs carry no NUMA claim" 강조. | V-D | 6.12 `numa=fake` 부팅 검증은 없음. |
@@ -195,10 +195,10 @@
 ## 6. 최종 검증 상태 (2026-12-26)
 
 - **4-page exact**: `paper/main.pdf` = 4 pages, `??`=0, `[?]`=0.
-- **PDF SHA-256**: 최종 빌드 후 `downloads/2026-12-26-ESL/numa-emulation-uma.pdf`, `numa-emulation-uma-cal-r2.pdf`에 사본 저장(해시는 최종 보고에 기재).
+- **PDF SHA-256**: `96caa28e0ce27f61d6b944134aaec674edce2ed1602bda9b7192f2fa02a27f0a` (`downloads/2026-12-26-ESL/numa-emulation-uma.pdf`, `numa-emulation-uma-cal-r2.pdf`).
 - **그림 폰트**: PDF span 기준 Fig.1 최소 7.01 pt, Fig.2 최소 7.19 pt (모두 ≥7 pt).
 - **수치 고정**: `3.13 GiB` 6회 등장, `about 3.3` 0회.
-- **새 분석**: sweep 15,896 runs; all-local distance 10; max/min ratio 1.031/1.063/1.125/1.25; Gini 0.0077/0.0152/0.0294/0.056; 4GiB snap 5/18/50/129; big-node 1987/2979/3475/3723.
+- **새 분석**: sweep 15,896 runs; all-local distance 10; max/min ratio 1.031/1.063/1.125/1.25; Gini 0.0077/0.0152/0.0294/0.0556; 4GiB snap 5/18/50/129; big-node 1987/2979/3475/3723.
 - **여전히 미확인/미완료**:
   1. 32-bit 3.3-rc2 부팅의 raw e820/memblock 및 boot cmdline (원인 미기록).
   2. 실패 6건의 control boot 유무(아카이브에 없음).
