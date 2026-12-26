@@ -5,7 +5,7 @@
 Geunsik Lim · Samsung Electronics · <leemgs@gmail.com>
 
 Artifact snapshot for a 4-page IEEE Computer Architecture Letters (CAL) manuscript
-(tag `cal-r4`). It contains the archived 2012 boot evidence, verbatim upstream
+(tag `cal-r5`). It contains the archived 2012 boot evidence, verbatim upstream
 Linux source snapshots (v3.3-rc2, v6.12, v7.4) with an anchor-check script, the
 replay of the v3.3-rc2 x86 splitter, the analytical `L × N` sweep, a dual-splitter
 model of the legacy v3.3-rc2 splitter and the generic `mm/numa_emulation.c`
@@ -36,7 +36,7 @@ scripts/
   numa_emulation_model.py      Python replay of split_nodes_interleave() + distance transform (v3.3-rc2)
   sweep_analysis.py            flat L x N analytical sweep (15,896 runs) + snap/big-node checks
   dualsplit_model.py           both upstream splitters (legacy x86, generic arch_numa) x 4 pathologies
-  verify_upstream.py           46 source-anchor checks against upstream/ (hashes 29 files)
+  verify_upstream.py           55 source-anchor checks against upstream/ (hashes 32 files)
   host_probe.py                2026 host facts + first-touch/stream baseline (single node)
   host_config.py               2026 host kernel config snapshot (CONFIG_NUMA_EMU unset)
   make_figures.py              figures/fig1_node_layout.* and fig2_allocation_skew.*
@@ -79,7 +79,7 @@ make all
 which runs, in order:
 
 ```bash
-python3 scripts/verify_upstream.py       # 46 anchor checks vs upstream/ (hashes 29 files)
+python3 scripts/verify_upstream.py       # 55 anchor checks vs upstream/ (hashes 32 files)
 python3 scripts/parse_evidence.py        # -> data/derived/*.csv|json
 python3 scripts/numa_emulation_model.py  # -> data/derived/replay_validation.json
 python3 scripts/sweep_analysis.py        # -> data/derived/sweep_l_n.csv, sweep_summary.json
@@ -129,11 +129,17 @@ Target: IEEE Computer Architecture Letters (CAL, `LCA`), **Traditional (subscrip
 (do not select Open Access; 2026 hybrid OA APC is $2,800). Submitted letters must be **4 pages or
 fewer including all figures, tables, and references**; submissions exceeding this are returned
 without review. Mandatory Overlength Page Charges are **$220/page** for accepted final layouts
-exceeding 4 pages. The compiled `paper/main.pdf` is **4 pages exact** (`cal-r4`, which fixes the R3 review's
-W1--W5 and adds Theorem 1 (closed-form usable-size envelope), the exact snap predicate and
-the ARM64 anchor/CMA guard). See `notes/cal-submission-checklist.md` for policy links and
-the cover-letter draft, `notes/cal-r4-response-matrix.md` for the point-by-point response to
-the R3 blind review, and `notes/cal-r3-response-matrix.md` for R2.
+exceeding 4 pages. The compiled `paper/main.pdf` is **4 pages exact** (`cal-r5`): R4 fixed the
+R3 review's W1--W5 and added Theorem 1 (closed-form usable-size envelope), the exact snap
+predicate and the ARM64 anchor/CMA guard; R5 reframes the letter in research prose (research
+questions RQ1--RQ3, falsifiable hypotheses H1--H4, validity/threats analysis, generalized
+implications P1--P3) and fills both page-4 columns (left 100 %, right 94.9 % of the 693-pt
+text height, Overfull 0, unresolved 0) by tightening leading by 2.5 % (`\linespread{0.975}`)
+and compressing prose; every number from R4 is retained (only added: the 75,776-node
+snap-predicate check). See `notes/cal-submission-checklist.md` for policy links and
+the cover-letter draft, `notes/cal-r5-response-matrix.md` for the R5 revision record,
+`notes/cal-r4-response-matrix.md` for the point-by-point response to the R3 blind review,
+and `notes/cal-r3-response-matrix.md` for R2.
 
 ## License
 
