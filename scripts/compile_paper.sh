@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build paper/main.pdf (4-page IEEE ESL manuscript) and verify the page count.
+# Build paper/main.pdf (4-page IEEE CAL manuscript) and verify the page count.
 set -euo pipefail
 cd "$(dirname "$0")/../paper"
 
@@ -29,7 +29,7 @@ except Exception as exc:  # pragma: no cover
 print("main.pdf pages:", pages)
 print("unresolved '??' markers:", text.count("??"), "| '[?]':", text.count("[?]"))
 if pages > 4:
-    print("ERROR: manuscript exceeds the ESL 4-page limit")
+    print("ERROR: manuscript exceeds the CAL 4-page limit")
     sys.exit(1)
 if "??" in text or "[?]" in text:
     print("ERROR: unresolved LaTeX references")

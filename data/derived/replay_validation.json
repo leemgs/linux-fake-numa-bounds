@@ -186,6 +186,61 @@
       ]
     }
   ],
+  "sensitivity": {
+    "L_3303_mb": {
+      "32bit_spans_mb": [
+        832,
+        832,
+        832,
+        6456
+      ],
+      "64bit_spans_mb": [
+        2048,
+        2816,
+        2016,
+        2072
+      ]
+    },
+    "L_3328_mb": {
+      "32bit_spans_mb": [
+        832,
+        832,
+        832,
+        6456
+      ],
+      "64bit_spans_mb": [
+        2048,
+        2784,
+        2048,
+        2072
+      ]
+    },
+    "matching_interval_32bit_alone_mb": [
+      3296,
+      3359
+    ],
+    "matching_interval_64bit_alone_mb": [
+      3304,
+      3327
+    ],
+    "intersection_mb": [
+      3304,
+      3327
+    ],
+    "prediction_if_32bit_sees_full_8952mb": {
+      "present_ranges": [
+        "0x0-0x100000000",
+        "0x100000000-0x22f800000"
+      ],
+      "predicted_spans_mb": [
+        2048,
+        2816,
+        2048,
+        2040
+      ],
+      "note": "same present map as 64-bit; splitter is architecture-independent once present RAM is fixed"
+    }
+  },
   "distance_transform_4node_uma": [
     [
       10,

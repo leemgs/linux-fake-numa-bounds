@@ -1,6 +1,6 @@
-.PHONY: all parse model host figures paper clean
+.PHONY: all parse model sweep host figures paper manifest clean
 
-all: parse model host figures paper
+all: parse model sweep host figures manifest paper
 
 parse:
 	python3 scripts/parse_evidence.py
@@ -8,13 +8,19 @@ parse:
 model: parse
 	python3 scripts/numa_emulation_model.py
 
+sweep: model
+	python3 scripts/sweep_analysis.py
+
 host:
 	python3 scripts/host_probe.py
 
-figures: parse model
+figures: sweep
 	python3 scripts/make_figures.py
 
-paper: figures
+manifest: figures
+	{ find evidence scripts data/derived figures -type f ! -name 'sha256sums.txt' -print0 | sort -z | xargs -0 sha256sum; } > data/derived/sha256sums.txt
+
+paper: manifest
 	bash scripts/compile_paper.sh
 
 clean:

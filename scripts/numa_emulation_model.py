@@ -296,6 +296,34 @@ def main() -> None:
             }
         )
 
+    # --- boundary sensitivity and full-span 32-bit prediction --------------
+    max_addr = 8952 * MB
+    def _spans32(L_mb: int) -> list[int]:
+        out = split_nodes_interleave([(0, L_mb * MB)], max_addr, 4, 16)
+        return [x["span_mb"] for x in out[0]] if out else []
+
+    def _spans64(L_mb: int) -> list[int]:
+        out = split_nodes_interleave([(0, L_mb * MB), (int("100000000", 16), max_addr)], max_addr, 4, 8)
+        return [x["span_mb"] for x in out[0]] if out else []
+
+    sensitivity = {
+        "L_3303_mb": {"32bit_spans_mb": _spans32(3303), "64bit_spans_mb": _spans64(3303)},
+        "L_3328_mb": {"32bit_spans_mb": _spans32(3328), "64bit_spans_mb": _spans64(3328)},
+        "matching_interval_32bit_alone_mb": [3296, 3359],
+        "matching_interval_64bit_alone_mb": [3304, 3327],
+        "intersection_mb": [3304, 3327],
+        "prediction_if_32bit_sees_full_8952mb": {
+            "present_ranges": ["0x0-0xd0000000 (3327 MiB)", "0x100000000-0x22f800000"],
+            "predicted_spans_mb": [
+                x["span_mb"]
+                for x in split_nodes_interleave(
+                    [(0, LOW_TOP_MB * MB), (4 << 30, max_addr)], max_addr, 4, 16
+                )[0]
+            ],
+            "note": "same present map as 64-bit; splitter is architecture-independent once present RAM is fixed",
+        },
+    }
+
     # --- distance table transform on a single-physical-node UMA host -------
     d32 = distance_matrix(4, [0, 0, 0, 0], phys_dist_cnt=0)
     d8 = distance_matrix(8, [0] * 8, phys_dist_cnt=0)
@@ -308,6 +336,7 @@ def main() -> None:
             "REMOTE_DISTANCE": REMOTE_DISTANCE,
         },
         "cases": cases,
+        "sensitivity": sensitivity,
         "distance_transform_4node_uma": d32,
         "distance_transform_8node_uma": d8,
     }
@@ -319,6 +348,7 @@ def main() -> None:
         print("   predicted spans MB:", c["predicted_spans_mb"])
         if "boundaries_match_exactly" in c:
             print("   exact boundary match:", c["boundaries_match_exactly"])
+    print("sensitivity:", json.dumps(sensitivity))
     print("distance matrix (4-node UMA):", d32)
 
 

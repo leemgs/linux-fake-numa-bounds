@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Generate the two publication figures (vector PDF + PNG preview).
 
+All text elements are at least 7 pt at the final 3.45-inch column width so the
+figures remain legible in print (IEEE guidance: figure text >= 8 pt; minimum
+here 7 pt, with 7.2 pt base).
+
 Inputs: data/derived/*.json  (produced by parse_evidence.py and
 numa_emulation_model.py)
 Outputs: figures/fig1_node_layout.{pdf,png}, figures/fig2_allocation_skew.{pdf,png}
@@ -28,12 +32,12 @@ plt.rcParams.update(
         "font.family": "serif",
         "font.serif": ["STIXGeneral", "DejaVu Serif", "Times New Roman"],
         "mathtext.fontset": "stix",
-        "font.size": 7.5,
-        "axes.titlesize": 7.5,
-        "axes.labelsize": 7.5,
-        "xtick.labelsize": 6.5,
-        "ytick.labelsize": 6.5,
-        "legend.fontsize": 6.5,
+        "font.size": 7.2,
+        "axes.titlesize": 7.2,
+        "axes.labelsize": 7.2,
+        "xtick.labelsize": 7.0,
+        "ytick.labelsize": 7.0,
+        "legend.fontsize": 7.0,
         "axes.linewidth": 0.6,
         "xtick.major.width": 0.5,
         "ytick.major.width": 0.5,
@@ -78,7 +82,7 @@ def fig1_node_layout() -> None:
         },
     ]
 
-    fig, ax = plt.subplots(figsize=(3.45, 1.95))
+    fig, ax = plt.subplots(figsize=(3.10, 1.98))
     lane_h = 0.58
     yticks, ylabels = [], []
     for idx, lane in enumerate(lanes):
@@ -97,27 +101,29 @@ def fig1_node_layout() -> None:
                 )
             )
             if not lane["big_label"] and span >= 700:
+                # Narrow 832 MiB spans show only the node id; sizes are in the caption.
+                label = f"{name}\n{span:.0f}" if span >= 1500 else name.lstrip("n")
                 ax.text(
                     start + span / 2,
                     y,
-                    f"{name}\n{span:.0f}",
+                    label,
                     ha="center",
                     va="center",
                     color="white" if j % 4 in (0, 3) else "black",
-                    fontsize=6.2,
+                    fontsize=7.0,
                     linespacing=0.95,
                 )
         if lane["big_label"]:
-            ax.text(8 * 512 + 90, y, "n0\u2013n7, 511\u2013512 MiB each", ha="left", va="center", fontsize=6.0)
+            ax.text(8 * 512 + 90, y, "n0\u2013n7, 511\u2013512 MiB each", ha="left", va="center", fontsize=7.0)
         yticks.append(y)
         ylabels.append(lane["label"])
 
     ax.axvline(4096, color="0.25", linestyle=(0, (2, 1.5)), linewidth=0.6)
-    ax.text(4096 + 70, 2.44, "4 GiB (ZONE_DMA32 end)", fontsize=5.8, color="0.25", va="bottom")
+    ax.text(4096 + 70, 2.46, "4 GiB (ZONE_DMA32 end)", fontsize=7.0, color="0.25", va="bottom")
     ax.set_xlim(0, 8952)
-    ax.set_ylim(-0.55, 2.55)
+    ax.set_ylim(-0.55, 2.62)
     ax.set_yticks(yticks)
-    ax.set_yticklabels(ylabels, fontsize=6.6)
+    ax.set_yticklabels(ylabels, fontsize=7.0)
     ax.set_xlabel("physical address span (MiB)")
     ax.set_xticks([0, 2048, 4096, 6144, 8192])
     for s in ("top", "right", "left"):
@@ -133,7 +139,7 @@ def fig2_allocation_skew() -> None:
     i7 = json.loads((DER / "layout_3.3rc2_32bit_i7_2600_fake4.json").read_text())
     amd = json.loads((DER / "layout_3.2.9_32bit_amd5600_fake8.json").read_text())
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(3.45, 1.75), gridspec_kw={"width_ratios": [1.0, 1.12]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(3.45, 1.92), gridspec_kw={"width_ratios": [1.0, 1.12]})
 
     # (a) 4-node 3.3-rc2 session: local vs other, with miss/foreign note
     ns = i7["numastat"]
@@ -145,7 +151,7 @@ def fig2_allocation_skew() -> None:
     ax1.bar(x, other, width=0.62, bottom=local, color=C[1], label="other")
     ax1.set_xticks(list(x))
     ax1.set_xticklabels([f"n{n}" for n in nodes])
-    ax1.set_ylabel("allocations ($10^5$ pages)")
+    ax1.set_ylabel("allocations (100k pages)")
     ax1.set_title("(a) i7-2600, 32-bit 3.3-rc2, fake=4", pad=3)
     ax1.legend(loc="upper right", frameon=False, handlelength=0.9, borderaxespad=0.1, labelspacing=0.25)
     ax1.text(
@@ -155,9 +161,9 @@ def fig2_allocation_skew() -> None:
         transform=ax1.transAxes,
         ha="right",
         va="center",
-        fontsize=5.9,
+        fontsize=7.0,
     )
-    ax1.set_ylim(0, max(a + b for a, b in zip(local, other)) * 1.32)
+    ax1.set_ylim(0, max(a + b for a, b in zip(local, other)) * 1.38)
     ax1.set_yticks([0, 1e5, 2e5, 3e5, 4e5])
     ax1.set_yticklabels(["0", "1", "2", "3", "4"])
 
@@ -168,19 +174,21 @@ def fig2_allocation_skew() -> None:
     ax2.bar(list(range(len(nodes2))), hit2, width=0.62, color=C[2])
     ax2.set_yscale("log")
     ax2.set_xticks(list(range(len(nodes2))))
-    ax2.set_xticklabels([f"n{n}" for n in nodes2], fontsize=5.6)
+    ax2.set_xticklabels([f"n{n}" for n in nodes2], fontsize=7.0)
     ax2.set_title("(b) AMD 5600+, 32-bit 3.2.9, fake=8", pad=3)
-    ax2.set_ylim(100, 6e7)
+    ax2.set_ylim(100, 1.2e7)
+    ax2.set_yticks([1e2, 1e3, 1e4, 1e5, 1e6, 1e7])
+    ax2.set_yticklabels(["100", "1k", "10k", "100k", "1M", "10M"])
     share = 100.0 * hit2[0] / sum(hit2)
-    ax2.text(0.03, 0.96, f"n0: {hit2[0]:,} ({share:.2f}% of hits)", transform=ax2.transAxes, ha="left", va="top", fontsize=5.9)
+    ax2.text(0.03, 0.96, f"n0: {hit2[0]:,} ({share:.2f}% of hits)", transform=ax2.transAxes, ha="left", va="top", fontsize=7.0)
     ax2.set_ylabel("numa_hit (pages, log scale)")
     for i, v in enumerate(hit2[1:], start=1):
-        ax2.text(i, v * 1.35, f"{v}", ha="center", va="bottom", fontsize=5.2, rotation=0)
+        ax2.text(i, v * 1.45, f"{v}", ha="center", va="bottom", fontsize=7.0, rotation=90)
 
     for ax in (ax1, ax2):
         for s in ("top", "right"):
             ax.spines[s].set_visible(False)
-    fig.tight_layout(w_pad=0.9)
+    fig.tight_layout(w_pad=1.2)
     fig.savefig(FIG / "fig2_allocation_skew.pdf")
     fig.savefig(FIG / "fig2_allocation_skew.png", dpi=300)
     plt.close(fig)

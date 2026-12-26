@@ -8,3 +8,5 @@ paper/*.blg
 paper/*.spl
 paper/_page*.png
 .DS_Store
+
+.tmp/
