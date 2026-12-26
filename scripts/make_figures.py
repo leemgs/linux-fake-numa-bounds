@@ -60,9 +60,12 @@ def fig1_node_layout() -> None:
 
     lanes = [
         {
-            "label": "(c) 32-bit 3.2.9, AMD 5600+\nnuma=fake=8: 8 $\\times$ 512 MiB",
-            "segs": [(i * 512, 512, f"{i}") for i in range(8)],
-            "big_label": True,
+            "label": "(a) 32-bit 3.3-rc2, i7-2600\nnuma=fake=4: 832/832/832/6456 MiB",
+            "segs": [
+                (f["start"] / MB, (f["end"] - f["start"]) / MB, f"n{int(f['node'])}")
+                for f in lay32["faking"]
+            ],
+            "big_label": False,
         },
         {
             "label": "(b) 64-bit 3.3-rc2, i7-2600\nnuma=fake=4: 2048/2816/2048/2040 MiB",
@@ -73,16 +76,13 @@ def fig1_node_layout() -> None:
             "big_label": False,
         },
         {
-            "label": "(a) 32-bit 3.3-rc2, i7-2600\nnuma=fake=4: 832/832/832/6456 MiB",
-            "segs": [
-                (f["start"] / MB, (f["end"] - f["start"]) / MB, f"n{int(f['node'])}")
-                for f in lay32["faking"]
-            ],
-            "big_label": False,
+            "label": "(c) 32-bit 3.2.9, AMD 5600+\nnuma=fake=8: 8 $\\times$ 512 MiB",
+            "segs": [(i * 512, 512, f"{i}") for i in range(8)],
+            "big_label": True,
         },
     ]
 
-    fig, ax = plt.subplots(figsize=(3.10, 1.98))
+    fig, ax = plt.subplots(figsize=(3.10, 1.66))
     lane_h = 0.58
     yticks, ylabels = [], []
     for idx, lane in enumerate(lanes):
@@ -118,6 +118,23 @@ def fig1_node_layout() -> None:
         yticks.append(y)
         ylabels.append(lane["label"])
 
+    # 64-bit lane (now the middle lane, y=1): mark the [3327, 4096) MiB absent
+    # hole that sits inside node 1's [2048, 4864) span as a hatched strip on
+    # top of the bar (keeps the node label readable).
+    y64 = len(lanes) - 1 - 1
+    ax.add_patch(
+        Rectangle(
+            (3327, y64 + lane_h / 2 - lane_h * 0.30),
+            4096 - 3327,
+            lane_h * 0.30,
+            facecolor="white",
+            edgecolor="black",
+            hatch="////",
+            linewidth=0.5,
+            zorder=4,
+        )
+    )
+
     ax.axvline(4096, color="0.25", linestyle=(0, (2, 1.5)), linewidth=0.6)
     ax.text(4096 + 70, 2.46, "4 GiB (ZONE_DMA32 end)", fontsize=7.0, color="0.25", va="bottom")
     ax.set_xlim(0, 8952)
@@ -139,7 +156,7 @@ def fig2_allocation_skew() -> None:
     i7 = json.loads((DER / "layout_3.3rc2_32bit_i7_2600_fake4.json").read_text())
     amd = json.loads((DER / "layout_3.2.9_32bit_amd5600_fake8.json").read_text())
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(3.45, 1.92), gridspec_kw={"width_ratios": [1.0, 1.12]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(3.45, 1.60), gridspec_kw={"width_ratios": [1.0, 1.12]})
 
     # (a) 4-node 3.3-rc2 session: local vs other, with miss/foreign note
     ns = i7["numastat"]
@@ -167,7 +184,7 @@ def fig2_allocation_skew() -> None:
     ax1.set_yticks([0, 1e5, 2e5, 3e5, 4e5])
     ax1.set_yticklabels(["0", "1", "2", "3", "4"])
 
-    # (b) 8-node 3.2.9 session: log-scale numa_hit
+    # (b) 8-node 3.2.9 session: log-scale numa_hit (equals other_node for n1-n7)
     ns2 = amd["numastat"]
     nodes2 = sorted(int(k) for k in ns2["numa_hit"].keys())
     hit2 = [ns2["numa_hit"][str(n)] for n in nodes2]
@@ -181,7 +198,7 @@ def fig2_allocation_skew() -> None:
     ax2.set_yticklabels(["100", "1k", "10k", "100k", "1M", "10M"])
     share = 100.0 * hit2[0] / sum(hit2)
     ax2.text(0.03, 0.96, f"n0: {hit2[0]:,} ({share:.2f}% of hits)", transform=ax2.transAxes, ha="left", va="top", fontsize=7.0)
-    ax2.set_ylabel("numa_hit (pages, log scale)")
+    ax2.set_ylabel("numa_hit = other_node (pages, log)")
     for i, v in enumerate(hit2[1:], start=1):
         ax2.text(i, v * 1.45, f"{v}", ha="center", va="bottom", fontsize=7.0, rotation=90)
 

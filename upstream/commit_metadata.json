@@ -1,0 +1,24 @@
+{
+  "fetched": "2026-12-26",
+  "sources": [
+    "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git",
+    "https://api.github.com/repos/torvalds/linux/commits/<sha>"
+  ],
+  "tags": {
+    "v3.3-rc2": {"tag_object": "8bd4e2a2ba139fcdab2ab9bbdd76e4df4d66d7fd", "commit": "62aa2b537c6f5957afd98e29f96897419ed5ebab"},
+    "v3.5": {"tag_object": "f34fad35283333561c88f4507c4fa1849f3451a1", "commit": "28a33cbc24e4256c143dce96c7d93bf423229f92"},
+    "v6.12": {"tag_object": "06090c9b622a7e1f797e775db4c035e0d779b76e", "commit": "adc218676eef25575469234709c2d87185ca223a"},
+    "v6.14": {"tag_object": "35ff3b0f4596c82ec0a3e1cc43e2a85f5e976023", "commit": "38fec10eb60d687e30c8c6b5420d86e8149f7557"},
+    "v7.4": {"tag_object": "bff023e2cc93e997327b43f4526eafbdf1b62eb8", "commit": "87b69755cfd30f028f8f8822a7f1ea88036f7d88"}
+  },
+  "commits": [
+    {"sha": "1b7e03ef7570", "date": "2011-05-02", "author": "Tejun Heo", "subject": "x86, NUMA: Enable emulation on 32bit too", "first_release": "v3.0"},
+    {"sha": "94c0dd3278dd", "date": "2012-04-18", "author": "Peter Zijlstra", "subject": "x86/numa: Allow specifying node_distance() for numa=fake", "first_release": "v3.5"},
+    {"sha": "b0c4e27c6871", "date": "2024-08-07", "author": "Mike Rapoport", "subject": "mm: introduce numa_emulation", "first_release": "v6.12"},
+    {"sha": "87482708210f", "date": "2024-08-07", "author": "Mike Rapoport", "subject": "mm: introduce numa_memblks", "first_release": "v6.12"},
+    {"sha": "767507654c22", "date": "2024-08-07", "author": "Mike Rapoport", "subject": "arch_numa: switch over to numa_memblks", "first_release": "v6.12"},
+    {"sha": "63db8170bf34", "date": "2025-01-06", "author": "Bruno Faccini", "subject": "mm/fake-numa: allow later numa node hotplug", "first_release": "v6.14"},
+    {"sha": "3a3fc1dfd6a9", "date": "2026-04-17", "author": "Sang-Heon Jeon", "subject": "mm/fake-numa: fix under-allocation detection in uniform split", "first_release": "v7.4"},
+    {"sha": "c35b2c59542e", "date": "2026-12-02", "author": "Mike Rapoport", "subject": "mm/fake-numa: fix leak of the distance table copy on errors", "first_release": "after v7.4"}
+  ]
+}

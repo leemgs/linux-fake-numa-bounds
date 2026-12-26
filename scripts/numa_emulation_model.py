@@ -97,15 +97,32 @@ def split_nodes_interleave(
             if end > limit:
                 end = limit
                 break
+        snap_branch = False
         if (
             end < DMA32_END
             and DMA32_END - end - mem_hole_size(present, end, DMA32_END) < FAKE_NODE_MIN_SIZE
         ):
+            snap_branch = True
             end = DMA32_END
+        absorb = False
         if limit - end - mem_hole_size(present, end, limit) < size:
             end = limit
+            absorb = True
         end = min(end, limit)
-        emu.append({"node": nid % nr_nodes, "start": start, "end": end, "span_mb": (end - start) // MB})
+        # ``snap_applied`` marks the branch that actually pins a node end on the
+        # DMA32 anchor (the branch can fire and then still be clamped to limit).
+        snap_applied = snap_branch and end == DMA32_END and DMA32_END <= limit
+        emu.append(
+            {
+                "node": nid % nr_nodes,
+                "start": start,
+                "end": end,
+                "span_mb": (end - start) // MB,
+                "snap_branch": snap_branch,
+                "snap_applied": snap_applied,
+                "absorb": absorb,
+            }
+        )
         blk[0] += end - start
         nid += 1
     return emu, notes
@@ -150,7 +167,14 @@ def split_nodes_size_interleave(
         if limit - end - mem_hole_size(present, end, limit) < size:
             end = limit
         end = min(end, limit)
-        emu.append({"node": nid % max_numnodes, "start": start, "end": end, "span_mb": (end - start) // MB})
+        emu.append(
+            {
+                "node": nid % max_numnodes,
+                "start": start,
+                "end": end,
+                "span_mb": (end - start) // MB,
+            }
+        )
         blk[0] += end - start
         nid += 1
     return emu, notes

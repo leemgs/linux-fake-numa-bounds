@@ -1,0 +1,24 @@
+{
+  "uname": {
+    "system": "Linux",
+    "node": "workspace",
+    "release": "6.12.123-guest-1.2",
+    "version": "#1 SMP Sun Dec 20 14:58:58 UTC 2026",
+    "machine": "x86_64",
+    "processor": ""
+  },
+  "config_source": "/proc/config.gz",
+  "options": {
+    "CONFIG_NUMA": "CONFIG_NUMA=y",
+    "CONFIG_NUMA_EMU": "# CONFIG_NUMA_EMU is not set",
+    "CONFIG_NUMA_MEMBLKS": "CONFIG_NUMA_MEMBLKS=y",
+    "CONFIG_GENERIC_ARCH_NUMA": "not found",
+    "CONFIG_NODES_SHIFT": "CONFIG_NODES_SHIFT=10",
+    "CONFIG_X86_64": "CONFIG_X86_64=y",
+    "CONFIG_ZONE_DMA32": "CONFIG_ZONE_DMA32=y",
+    "CONFIG_CMA": "# CONFIG_CMA is not set",
+    "CONFIG_MEMORY_HOTPLUG": "CONFIG_MEMORY_HOTPLUG=y",
+    "CONFIG_NUMA_BALANCING": "CONFIG_NUMA_BALANCING=y"
+  },
+  "note": "2026 host probe is a single-node container guest; CONFIG_NUMA_EMU is not set."
+}

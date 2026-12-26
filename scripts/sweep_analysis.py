@@ -56,6 +56,8 @@ def big_node_count(span_bytes: int, nr_nodes: int) -> int:
 
 def sweep() -> list[dict]:
     rows: list[dict] = []
+    # Exact L grid: 16 MiB steps over [2 GiB, 64 GiB] inclusive (3,969 points)
+    # plus five off-grid anchor points (3,974 points per N; 4 x 3,974 = 15,896).
     grid = list(range(2048, 65536 + 1, 16))
     extra = [3327, 8183, 8952, 12289, 16385]
     for L_mib in sorted(set(grid + extra)):
@@ -69,10 +71,16 @@ def sweep() -> list[dict]:
             min_mb = min(spans_mb)
             max_mb = max(spans_mb)
             interior_ends = [e["end"] for e in emu[:-1]]
-            snap4g = any(end == DMA32_END for end in interior_ends)
+            # (a) an interior boundary lands on the 4 GiB line (natural or snap)
+            boundary_at_4g = any(end == DMA32_END for end in interior_ends)
+            # (b) the source branch actually pins a node end on the anchor
+            snap_applied = any(e.get("snap_applied", False) for e in emu)
             big = big_node_count(L, nr_nodes)
             dmat = distance_matrix(len(emu), [0] * len(emu), phys_dist_cnt=0)
             uniform = all(v == LOCAL_DISTANCE for row in dmat for v in row)
+            # target per-node size S used by split_nodes_interleave (32 MiB aligned)
+            raw = ((L >> 12) // nr_nodes) << 12
+            size_aligned_mb = ((raw & FAKE_NODE_MIN_HASH_MASK) >> 20) if raw else 0
             rows.append(
                 {
                     "L_mib": L_mib,
@@ -84,7 +92,11 @@ def sweep() -> list[dict]:
                     "max_min_ratio": round(max_mb / min_mb, 4) if min_mb else 0.0,
                     "gini": round(gini(spans_mb), 4),
                     "big_nodes": big,
-                    "dma32_snap": int(snap4g),
+                    "dma32_snap": int(boundary_at_4g),
+                    "boundary_at_4g": int(boundary_at_4g),
+                    "snap_applied": int(snap_applied),
+                    "target_size_mib": size_aligned_mb,
+                    "flat_bound_1_plus_32_over_S": round(1.0 + 32.0 / size_aligned_mb, 6) if size_aligned_mb else 0.0,
                     "distance_all_local_10": int(uniform),
                     "distance_remote_20": int(
                         any(v == REMOTE_DISTANCE for row in dmat for v in row)
@@ -106,11 +118,23 @@ def main() -> None:
 
     summary: dict = {
         "model": "Linux v3.3-rc2 arch/x86/mm/numa_emulation.c split_nodes_interleave()",
-        "span_grid": "flat UMA present RAM [0,L), L=2..64 GiB in 16 MiB steps",
+        "span_grid": (
+            "flat UMA present RAM [0,L); L grid = 2..64 GiB in 16 MiB steps (3,969 points) "
+            "plus 5 extra points [3327, 8183, 8952, 12289, 16385] MiB = 3,974 points per N; "
+            "4 N values -> 15,896 runs"
+        ),
+        "grid_base_points_per_N": 3969,
+        "grid_extra_L_mib": [3327, 8183, 8952, 12289, 16385],
+        "grid_points_per_N": 3974,
         "node_counts": [2, 4, 8, 16],
         "all_rows": len(rows),
+        "flat_present_only": True,
         "distance_matrix_uniform_local_10": all(r["distance_all_local_10"] for r in rows),
         "rows_with_remote_20": sum(r["distance_remote_20"] for r in rows),
+        "rows_with_snap_applied": sum(r["snap_applied"] for r in rows),
+        "rows_exceeding_flat_bound": sum(
+            1 for r in rows if r["max_min_ratio"] > r["flat_bound_1_plus_32_over_S"] + 1e-3
+        ),
         "by_N": {},
         "selected_L": [],
     }
@@ -120,6 +144,8 @@ def main() -> None:
         max_gini = max(r["gini"] for r in sub)
         summary["by_N"][str(n)] = {
             "snap_4g_rows": sum(r["dma32_snap"] for r in sub),
+            "boundary_at_4g_rows": sum(r["boundary_at_4g"] for r in sub),
+            "snap_applied_rows": sum(r["snap_applied"] for r in sub),
             "snap_4g_L_mib_examples": [r["L_mib"] for r in sub if r["dma32_snap"]][:8],
             "max_ratio": max_ratio,
             "max_ratio_at_L_mib": [r["L_mib"] for r in sub if r["max_min_ratio"] == max_ratio][:5],
@@ -169,7 +195,8 @@ def main() -> None:
     for n in ("2", "4", "8", "16"):
         s = summary["by_N"][n]
         print(
-            f"N={n}: snaps={s['snap_4g_rows']} max_ratio={s['max_ratio']} at L={s['max_ratio_at_L_mib']} "
+            f"N={n}: boundary_at_4g={s['boundary_at_4g_rows']} snap_applied={s['snap_applied_rows']} "
+            f"max_ratio={s['max_ratio']} at L={s['max_ratio_at_L_mib']} "
             f"max_gini={s['max_gini']} mean_ratio={s['mean_ratio']} "
             f"big>0:{s['rows_with_big_nodes']} >1.05:{s['rows_with_ratio_gt_1_05']} >1.20:{s['rows_with_ratio_gt_1_20']}"
         )

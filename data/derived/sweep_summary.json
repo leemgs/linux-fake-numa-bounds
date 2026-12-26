@@ -1,6 +1,15 @@
 {
   "model": "Linux v3.3-rc2 arch/x86/mm/numa_emulation.c split_nodes_interleave()",
-  "span_grid": "flat UMA present RAM [0,L), L=2..64 GiB in 16 MiB steps",
+  "span_grid": "flat UMA present RAM [0,L); L grid = 2..64 GiB in 16 MiB steps (3,969 points) plus 5 extra points [3327, 8183, 8952, 12289, 16385] MiB = 3,974 points per N; 4 N values -> 15,896 runs",
+  "grid_base_points_per_N": 3969,
+  "grid_extra_L_mib": [
+    3327,
+    8183,
+    8952,
+    12289,
+    16385
+  ],
+  "grid_points_per_N": 3974,
   "node_counts": [
     2,
     4,
@@ -8,11 +17,16 @@
     16
   ],
   "all_rows": 15896,
+  "flat_present_only": true,
   "distance_matrix_uniform_local_10": true,
   "rows_with_remote_20": 0,
+  "rows_with_snap_applied": 0,
+  "rows_exceeding_flat_bound": 0,
   "by_N": {
     "2": {
       "snap_4g_rows": 5,
+      "boundary_at_4g_rows": 5,
+      "snap_applied_rows": 0,
       "snap_4g_L_mib_examples": [
         8160,
         8176,
@@ -37,6 +51,8 @@
     },
     "4": {
       "snap_4g_rows": 18,
+      "boundary_at_4g_rows": 18,
+      "snap_applied_rows": 0,
       "snap_4g_L_mib_examples": [
         5440,
         5456,
@@ -68,6 +84,8 @@
     },
     "8": {
       "snap_4g_rows": 50,
+      "boundary_at_4g_rows": 50,
+      "snap_applied_rows": 0,
       "snap_4g_L_mib_examples": [
         4672,
         4688,
@@ -99,6 +117,8 @@
     },
     "16": {
       "snap_4g_rows": 129,
+      "boundary_at_4g_rows": 129,
+      "snap_applied_rows": 0,
       "snap_4g_L_mib_examples": [
         4352,
         4368,

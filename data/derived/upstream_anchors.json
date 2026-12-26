@@ -1,0 +1,361 @@
+{
+  "checked": "2026-12-26",
+  "anchors_total": 46,
+  "anchors_failed": 0,
+  "all_pass": true,
+  "anchors": [
+    {
+      "version": "v3.3-rc2",
+      "file": "arch/x86/mm/numa_emulation.c",
+      "needle": "u64 dma32_end = PFN_PHYS(MAX_DMA32_PFN);",
+      "claim": "v3.3-rc2 anchor is the constant 4 GiB (PFN_PHYS(MAX_DMA32_PFN))",
+      "pass": true
+    },
+    {
+      "version": "v3.3-rc2",
+      "file": "arch/x86/mm/numa_emulation.c",
+      "needle": "size = PFN_PHYS((unsigned long)(size >> PAGE_SHIFT) / nr_nodes);",
+      "claim": "division in page units",
+      "pass": true
+    },
+    {
+      "version": "v3.3-rc2",
+      "file": "arch/x86/mm/numa_emulation.c",
+      "needle": "big = ((size & ~FAKE_NODE_MIN_HASH_MASK) * nr_nodes) /",
+      "claim": "big-node remainder formula",
+      "pass": true
+    },
+    {
+      "version": "v3.3-rc2",
+      "file": "arch/x86/mm/numa_emulation.c",
+      "needle": "while (end - start - mem_hole_size(start, end) < size) {",
+      "claim": "extend a node in 32 MiB steps until non-reserved bytes reach size",
+      "pass": true
+    },
+    {
+      "version": "v3.3-rc2",
+      "file": "arch/x86/mm/numa_emulation.c",
+      "needle": "if (end < dma32_end && dma32_end - end -",
+      "claim": "4 GiB snap branch",
+      "pass": true
+    },
+    {
+      "version": "v3.3-rc2",
+      "file": "arch/x86/mm/numa_emulation.c",
+      "needle": "if (limit - end - mem_hole_size(end, limit) < size)",
+      "claim": "leftover absorption",
+      "pass": true
+    },
+    {
+      "version": "v3.3-rc2",
+      "file": "arch/x86/mm/numa_emulation.c",
+      "needle": "ret = emu_setup_memblk(ei, pi, nid++ % nr_nodes,",
+      "claim": "interleaved node ids mod N",
+      "pass": true
+    },
+    {
+      "version": "v3.3-rc2",
+      "file": "arch/x86/mm/numa_emulation.c",
+      "needle": "if (physi >= numa_dist_cnt || physj >= numa_dist_cnt)",
+      "claim": "distance transform without a physical distance table",
+      "pass": true
+    },
+    {
+      "version": "v3.3-rc2",
+      "file": "arch/x86/mm/numa_emulation.c",
+      "needle": "for (i = 0; i < ARRAY_SIZE(__apicid_to_node); i++) {",
+      "claim": "__apicid_to_node rewritten to the first emulated node",
+      "pass": true
+    },
+    {
+      "version": "v3.3-rc2",
+      "file": "arch/x86/mm/numa_emulation.c",
+      "needle": "physnid = emu_nid_to_phys[nid];",
+      "claim": "numa_add_cpu(): CPU added to every emulated node of its physical node",
+      "pass": true
+    },
+    {
+      "version": "v3.3-rc2",
+      "file": "arch/x86/mm/numa.c",
+      "needle": "numa_add_memblk(0, 0, PFN_PHYS(max_pfn));",
+      "claim": "v3.3-rc2 dummy_numa_init() physical block is [0, max_pfn)",
+      "pass": true
+    },
+    {
+      "version": "v3.3-rc2",
+      "file": "arch/x86/include/asm/numa.h",
+      "needle": "#define FAKE_NODE_MIN_SIZE\t((u64)32 << 20)",
+      "claim": "32 MiB split granularity",
+      "pass": true
+    },
+    {
+      "version": "v3.3-rc2",
+      "file": "arch/x86/include/asm/dma.h",
+      "needle": "#define MAX_DMA32_PFN ((4UL * 1024 * 1024 * 1024) >> PAGE_SHIFT)",
+      "claim": "MAX_DMA32_PFN is a PFN encoding the 4 GiB boundary",
+      "pass": true
+    },
+    {
+      "version": "v3.3-rc2",
+      "file": "arch/x86/include/asm/mmzone_32.h",
+      "needle": "#define MAX_NR_PAGES 16777216",
+      "claim": "physnode_map section arithmetic",
+      "pass": true
+    },
+    {
+      "version": "v3.3-rc2",
+      "file": "arch/x86/include/asm/mmzone_32.h",
+      "needle": "#define MAX_SECTIONS 1024",
+      "claim": "physnode_map section arithmetic",
+      "pass": true
+    },
+    {
+      "version": "v3.3-rc2",
+      "file": "arch/x86/include/asm/mmzone_32.h",
+      "needle": "#define PAGES_PER_SECTION (MAX_NR_PAGES/MAX_SECTIONS)",
+      "claim": "64 MiB sections",
+      "pass": true
+    },
+    {
+      "version": "v3.3-rc2",
+      "file": "arch/x86/Kconfig",
+      "needle": "config ZONE_DMA32",
+      "claim": "ZONE_DMA32 is default X86_64",
+      "pass": true
+    },
+    {
+      "version": "v3.3-rc2",
+      "file": "arch/x86/Kconfig",
+      "needle": "config NUMA_EMU",
+      "claim": "v3.3 NUMA_EMU depends on NUMA (x86 only)",
+      "pass": true
+    },
+    {
+      "version": "v3.3-rc2",
+      "file": "Documentation/x86/x86_64/fake-numa-for-cpusets",
+      "needle": "Using numa=fake and CPUSets for Resource Management",
+      "claim": "v3.3-rc2 documentation file (no .txt extension)",
+      "pass": true
+    },
+    {
+      "version": "v3.3-rc2",
+      "file": "mm/vmstat.c",
+      "needle": "__inc_zone_state(z, NUMA_MISS);",
+      "claim": "numa_miss/numa_foreign updated in pairs",
+      "pass": true
+    },
+    {
+      "version": "v3.3-rc2",
+      "file": "mm/vmstat.c",
+      "needle": "__inc_zone_state(preferred_zone, NUMA_FOREIGN);",
+      "claim": "numa_foreign counterpart",
+      "pass": true
+    },
+    {
+      "version": "v3.3-rc2",
+      "file": "mm/vmstat.c",
+      "needle": "s8 __percpu *p = pcp->vm_stat_diff + item;",
+      "claim": "SMP zone counters are per-CPU s8 differentials (explains the 7-event gap)",
+      "pass": true
+    },
+    {
+      "version": "v6.12",
+      "file": "mm/numa_emulation.c",
+      "needle": "u64 dma32_end = numa_emu_dma_end();",
+      "claim": "v6.12/v7.4 anchor is the arch hook numa_emu_dma_end()",
+      "pass": true
+    },
+    {
+      "version": "v6.12",
+      "file": "mm/numa_emulation.c",
+      "needle": "if (end < dma32_end && dma32_end - end -",
+      "claim": "same snap branch",
+      "pass": true
+    },
+    {
+      "version": "v6.12",
+      "file": "mm/numa_emulation.c",
+      "needle": "if (get_option(&emu_cmdline, &dist) == 2)",
+      "claim": "explicit distance list numa=fake=N:d1,d2,... (since v3.5)",
+      "pass": true
+    },
+    {
+      "version": "v6.12",
+      "file": "mm/numa_emulation.c",
+      "needle": "size = PFN_PHYS((unsigned long)(size >> PAGE_SHIFT) / nr_nodes);",
+      "claim": "same splitter body as v3.3-rc2",
+      "pass": true
+    },
+    {
+      "version": "v6.12",
+      "file": "mm/numa_emulation.c",
+      "needle": "if (strchr(emu_cmdline, 'U')) {",
+      "claim": "uniform mode numa=fake=N U added in the generic code",
+      "pass": true
+    },
+    {
+      "version": "v6.12",
+      "file": "drivers/base/arch_numa.c",
+      "needle": "return memblock_start_of_DRAM() + SZ_4G;",
+      "claim": "generic arch hook: DRAM base + 4 GiB",
+      "pass": true
+    },
+    {
+      "version": "v6.12",
+      "file": "drivers/base/arch_numa.c",
+      "needle": "ret = numa_add_memblk(0, start, end + 1);",
+      "claim": "arch_numa dummy_numa_init spans [start_of_DRAM, end_of_DRAM)",
+      "pass": true
+    },
+    {
+      "version": "v6.12",
+      "file": "arch/x86/mm/numa.c",
+      "needle": "return PFN_PHYS(MAX_DMA32_PFN);",
+      "claim": "x86 hook stays at absolute 4 GiB",
+      "pass": true
+    },
+    {
+      "version": "v6.12",
+      "file": "mm/Kconfig",
+      "needle": "config NUMA_EMU",
+      "claim": "NUMA_EMU moved under mm/Kconfig",
+      "pass": true
+    },
+    {
+      "version": "v6.12",
+      "file": "mm/Kconfig",
+      "needle": "depends on NUMA_MEMBLKS",
+      "claim": "v6.12 NUMA_EMU depends on NUMA_MEMBLKS",
+      "pass": true
+    },
+    {
+      "version": "v6.12",
+      "file": "mm/numa_memblks.c",
+      "needle": "numa_emulation(&numa_meminfo, numa_distance_cnt);",
+      "claim": "generic numa_init() calls numa_emulation()",
+      "pass": true
+    },
+    {
+      "version": "v6.12",
+      "file": "mm/mm_init.c",
+      "needle": "for_each_mem_pfn_range(i, nid, &start_pfn, &end_pfn, NULL)",
+      "claim": "absent_pages_in_range() counts memblock.memory (present) holes only",
+      "pass": true
+    },
+    {
+      "version": "v6.12",
+      "file": "mm/cma.c",
+      "needle": "if (page_zone(pfn_to_page(pfn)) != zone)",
+      "claim": "CMA activation requires the whole area in one zone",
+      "pass": true
+    },
+    {
+      "version": "v6.12",
+      "file": "mm/cma.c",
+      "needle": "pr_err(\"CMA area %s could not be activated\\n\", cma->name);",
+      "claim": "CMA error message",
+      "pass": true
+    },
+    {
+      "version": "v6.12",
+      "file": "mm/cma.c",
+      "needle": "cma->count = 0;",
+      "claim": "failed CMA area is disabled and its pages are freed",
+      "pass": true
+    },
+    {
+      "version": "v6.12",
+      "file": "mm/cma.c",
+      "needle": "addr = memblock_alloc_range_nid(size, alignment, SZ_4G,",
+      "claim": "default cma= bottom-up allocation starts at absolute 4 GiB",
+      "pass": true
+    },
+    {
+      "version": "v6.12",
+      "file": "Documentation/admin-guide/kernel-parameters.txt",
+      "needle": "numa=fake=<N>",
+      "claim": "numa=fake documented for ARM64, RISCV, X86",
+      "pass": true
+    },
+    {
+      "version": "v6.12",
+      "file": "Documentation/admin-guide/kernel-parameters.txt",
+      "needle": "cma=nn[MG]@[start[MG][-end[MG]]]",
+      "claim": "cma= boot parameter documented",
+      "pass": true
+    },
+    {
+      "version": "v7.4",
+      "file": "mm/numa_emulation.c",
+      "needle": "ret = fix_pxm_node_maps(max_emu_nid);",
+      "claim": "v7.4 remaps pxm/node maps for later physical-node hotplug (63db8170bf34, v6.14)",
+      "pass": true
+    },
+    {
+      "version": "v7.4",
+      "file": "mm/numa_emulation.c",
+      "needle": "if (get_option(&emu_cmdline, &dist) == 2)",
+      "claim": "distance list retained",
+      "pass": true
+    },
+    {
+      "version": "v7.4",
+      "file": "mm/arch_numa.c",
+      "needle": "return memblock_start_of_DRAM() + SZ_4G;",
+      "claim": "arch_numa moved to mm/arch_numa.c in v7.4",
+      "pass": true
+    },
+    {
+      "version": "v7.4",
+      "file": "arch/x86/mm/numa.c",
+      "needle": "return PFN_PHYS(MAX_DMA32_PFN);",
+      "claim": "x86 hook unchanged",
+      "pass": true
+    },
+    {
+      "version": "v7.4",
+      "file": "mm/Kconfig",
+      "needle": "depends on X86 || GENERIC_ARCH_NUMA",
+      "claim": "v7.4 NUMA_EMU reachable on x86 or GENERIC_ARCH_NUMA (arm64/RISC-V)",
+      "pass": true
+    },
+    {
+      "version": "v7.4",
+      "file": "mm/numa_memblks.c",
+      "needle": "numa_emulation(&numa_meminfo, numa_distance_cnt);",
+      "claim": "generic numa_init() still calls numa_emulation()",
+      "pass": true
+    }
+  ],
+  "upstream_files_sha256": {
+    "commit_metadata.json": "7e3ed138848af627665bde3dd2c224482074609e58ea5aa17ab3589232f3623d",
+    "v3.3-rc2/Documentation/x86/x86_64/fake-numa-for-cpusets": "67910c475d274043ce3cdddc852c4e771ab156caf9125c3d82dc768a12ab929a",
+    "v3.3-rc2/arch/x86/Kconfig": "437a7fb019326f6960c88b07c52e388dcd0c0e98f5453c8f9194dfbae454f02d",
+    "v3.3-rc2/arch/x86/include/asm/dma.h": "2af84664712dbdead2b02b40de9b452e1f259300dafe507964fe041b0fa10966",
+    "v3.3-rc2/arch/x86/include/asm/mmzone_32.h": "f442ad47ca5d820c34f21a78062c95358444826cbe2c59c187988e10b9bdfc55",
+    "v3.3-rc2/arch/x86/include/asm/numa.h": "9b59409f25761c0dc2f7c0741386babbaf2ca4c7f4d340711dac0439a4e99cc4",
+    "v3.3-rc2/arch/x86/mm/numa.c": "71a89143feea10f519b20f379b557cb0925ca36718e2a75a003ac021bd4b1888",
+    "v3.3-rc2/arch/x86/mm/numa_emulation.c": "32f453ed2df37bca30dbd616c46ee674ab2126d2782306d9c2d27d25cf796188",
+    "v3.3-rc2/mm/page_alloc.c": "b9cc4440d90b85195a491b59039e1d11369baa87cd9e2bb0b747753ce7d134fa",
+    "v3.3-rc2/mm/vmstat.c": "58fd01bed5b6a42b507a9c44d5e18134b013d53dc4c428363f49b4015b10e5c6",
+    "v6.12/Documentation/admin-guide/kernel-parameters.txt": "90ac4cb391dd8c15b96fbe01582de301d879a28e5d45872f1529bd602bdc9ed8",
+    "v6.12/arch/x86/mm/numa.c": "f5c14284f853278dfb778fbffcdd965911836371703d3aa34dc8b85d5ce0c8bb",
+    "v6.12/drivers/base/arch_numa.c": "a27ed2fbf05e6ab7b8b7b1467c604fd752db5d00dd7b950a732e0f64217fc934",
+    "v6.12/include/linux/numa_memblks.h": "3014a190c776d7fc17a217c727a60c86b3e2ac87a7ff5bb30bfa0846c23b0339",
+    "v6.12/mm/Kconfig": "ac9a30052cb8437d957fc25cfcc7032a66f57975327bb6566de7903e6b4c21b1",
+    "v6.12/mm/cma.c": "ac5623b37949046f5da623d809047a8016b4b5e820def4987fa58acb970b06d6",
+    "v6.12/mm/mm_init.c": "be16002f99c4fe1b26067bc73f01ee79a649f8176c4f84ec9598c29cedb20b30",
+    "v6.12/mm/numa.c": "b8c183869a1f2691cc343317763c202ac072bd9e259c53db31dbbabe1886c96a",
+    "v6.12/mm/numa_emulation.c": "f6221933dfc086d20cc78c0f98be45eec2e18f65c75664625216550c92d09861",
+    "v6.12/mm/numa_memblks.c": "d5c3118c19a992181157b1016981ccf6efb1cff8f3898ffa95a496042c70287c",
+    "v7.4/Documentation/admin-guide/kernel-parameters.txt": "ebb6ee85050f9fdefc78f42ee800b11442a77a6386c0ba50aec7240aad91fb1c",
+    "v7.4/Documentation/arch/x86/x86_64/fake-numa-for-cpusets.rst": "9555bda8519a11a01220eb6b48c7592d0e97159eac99212dbdc140bf33ea6ae2",
+    "v7.4/arch/x86/mm/numa.c": "ce4fe17e424c772b2b7b90767e25c710bb84c61b48bfab4d5cd4079836399cfe",
+    "v7.4/include/linux/numa_memblks.h": "c89509b2ac3b4c61599055bdd079054cdcc871df17e46d489460016151c8146e",
+    "v7.4/mm/Kconfig": "3c01b45617413283420a5432a55a821f81cb4d31fe52d53f58ba5637e19d723e",
+    "v7.4/mm/arch_numa.c": "aadd3754e2153b7fcfa2b9d1c6ca885e9263911d349229b7030d58630e08471c",
+    "v7.4/mm/numa.c": "ec43d4edee52dcb84eb885c421ee731c7a26517121be5b40090dd616b2d5eb9c",
+    "v7.4/mm/numa_emulation.c": "0ebd8fdee4fe8fc419e7d6a0afd465eccf4f1c425f46fb01d4a4cc668b5f743a",
+    "v7.4/mm/numa_memblks.c": "318f9495d3ba8d4d548c3e592b9c9670e15fae96022c18ac606dda1dc92a04dc"
+  }
+}

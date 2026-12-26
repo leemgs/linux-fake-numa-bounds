@@ -1,0 +1,1715 @@
+{
+  "models": {
+    "legacy": "Linux v3.3-rc2 arch/x86/mm/numa_emulation.c split_nodes_interleave(); dummy [0,max_pfn); anchor PFN_PHYS(MAX_DMA32_PFN)=4 GiB",
+    "modern_x86": "Linux v6.12/v7.4 mm/numa_emulation.c + arch/x86/mm/numa.c numa_emu_dma_end()=PFN_PHYS(MAX_DMA32_PFN)=4 GiB",
+    "modern_arch_numa": "Linux v6.12/v7.4 mm/numa_emulation.c + arch_numa numa_emu_dma_end()=memblock_start_of_DRAM()+SZ_4G; dummy [start_of_DRAM,end_of_DRAM)"
+  },
+  "flat_sweep": {
+    "grid_points_per_N": 3974,
+    "grid_base_16mib_points": 3969,
+    "extra_L_mib": [
+      3327,
+      8183,
+      8952,
+      12289,
+      16385
+    ],
+    "node_counts": [
+      2,
+      4,
+      8,
+      16
+    ],
+    "by_N": {
+      "2": {
+        "max_usable_ratio": 1.0312,
+        "max_ratio_at_L_mib": 2080,
+        "runs_exceeding_1_plus_32_over_S": 0,
+        "snap_applied_runs": 0,
+        "boundary_at_4g_runs": 5,
+        "big_node_runs": 1987
+      },
+      "4": {
+        "max_usable_ratio": 1.0625,
+        "max_ratio_at_L_mib": 2080,
+        "runs_exceeding_1_plus_32_over_S": 0,
+        "snap_applied_runs": 0,
+        "boundary_at_4g_runs": 18,
+        "big_node_runs": 2979
+      },
+      "8": {
+        "max_usable_ratio": 1.125,
+        "max_ratio_at_L_mib": 2080,
+        "runs_exceeding_1_plus_32_over_S": 0,
+        "snap_applied_runs": 0,
+        "boundary_at_4g_runs": 50,
+        "big_node_runs": 3475
+      },
+      "16": {
+        "max_usable_ratio": 1.25,
+        "max_ratio_at_L_mib": 2080,
+        "runs_exceeding_1_plus_32_over_S": 0,
+        "snap_applied_runs": 0,
+        "boundary_at_4g_runs": 129,
+        "big_node_runs": 3723
+      }
+    },
+    "legacy_vs_modern_x86_identical": true,
+    "generic_arm64_rel_identical": true,
+    "anchor_abs_vs_rel_differences": 0
+  },
+  "holey_sweep_x86_pci_hole": {
+    "X_grid_mib": [
+      16,
+      32768,
+      16
+    ],
+    "n_X": 2048,
+    "by_N": {
+      "2": {
+        "snap_applied_runs": 6,
+        "max_usable_ratio": 1.0208,
+        "max_usable_ratio_at_X_mib": 32,
+        "max_span_ratio": 1.6771,
+        "max_span_ratio_at_X_mib": 16,
+        "first_snap_example": {
+          "X_mib": 3040,
+          "spans_mib": [
+            4096,
+            3040
+          ],
+          "usable_mib": 6112,
+          "target_mib": 3040,
+          "big_nodes": 1
+        }
+      },
+      "4": {
+        "snap_applied_runs": 24,
+        "max_usable_ratio": 1.0469,
+        "max_usable_ratio_at_X_mib": 1136,
+        "max_span_ratio": 2.3542,
+        "max_span_ratio_at_X_mib": 16,
+        "first_snap_example": {
+          "X_mib": 992,
+          "spans_mib": [
+            1024,
+            1024,
+            2048,
+            992
+          ],
+          "usable_mib": 4064,
+          "target_mib": 992,
+          "big_nodes": 3
+        }
+      },
+      "8": {
+        "snap_applied_runs": 76,
+        "max_usable_ratio": 1.1154,
+        "max_usable_ratio_at_X_mib": 496,
+        "max_span_ratio": 3.7083,
+        "max_span_ratio_at_X_mib": 16,
+        "first_snap_example": {
+          "X_mib": 416,
+          "spans_mib": [
+            448,
+            448,
+            448,
+            448,
+            448,
+            416,
+            1440,
+            416
+          ],
+          "usable_mib": 3488,
+          "target_mib": 416,
+          "big_nodes": 5
+        }
+      },
+      "16": {
+        "snap_applied_runs": 150,
+        "max_usable_ratio": 1.25,
+        "max_usable_ratio_at_X_mib": 464,
+        "max_span_ratio": 6.4167,
+        "max_span_ratio_at_X_mib": 16,
+        "first_snap_example": {
+          "X_mib": 192,
+          "spans_mib": [
+            224,
+            224,
+            224,
+            224,
+            224,
+            224,
+            192,
+            192,
+            192,
+            192,
+            192,
+            192,
+            192,
+            192,
+            1216,
+            192
+          ],
+          "usable_mib": 3264,
+          "target_mib": 192,
+          "big_nodes": 6
+        }
+      }
+    }
+  },
+  "cma_straddle_probability": {
+    "flat_4g": {
+      "2": {
+        "node_stride_mib": 2048,
+        "p_straddle_64mib": 0.0312,
+        "p_straddle_128mib": 0.0625,
+        "p_straddle_256mib": 0.125
+      },
+      "4": {
+        "node_stride_mib": 1024,
+        "p_straddle_64mib": 0.0625,
+        "p_straddle_128mib": 0.125,
+        "p_straddle_256mib": 0.25
+      },
+      "8": {
+        "node_stride_mib": 512,
+        "p_straddle_64mib": 0.125,
+        "p_straddle_128mib": 0.25,
+        "p_straddle_256mib": 0.5
+      },
+      "16": {
+        "node_stride_mib": 256,
+        "p_straddle_64mib": 0.25,
+        "p_straddle_128mib": 0.5,
+        "p_straddle_256mib": 1.0
+      }
+    },
+    "flat_8g": {
+      "2": {
+        "node_stride_mib": 4096,
+        "p_straddle_64mib": 0.0156,
+        "p_straddle_128mib": 0.0312,
+        "p_straddle_256mib": 0.0625
+      },
+      "4": {
+        "node_stride_mib": 2048,
+        "p_straddle_64mib": 0.0312,
+        "p_straddle_128mib": 0.0625,
+        "p_straddle_256mib": 0.125
+      },
+      "8": {
+        "node_stride_mib": 1024,
+        "p_straddle_64mib": 0.0625,
+        "p_straddle_128mib": 0.125,
+        "p_straddle_256mib": 0.25
+      },
+      "16": {
+        "node_stride_mib": 512,
+        "p_straddle_64mib": 0.125,
+        "p_straddle_128mib": 0.25,
+        "p_straddle_256mib": 0.5
+      }
+    }
+  },
+  "thresholds_for_5pct_flat_bound": {
+    "2g": {
+      "max_N_for_5pct": 3
+    },
+    "4g": {
+      "max_N_for_5pct": 6
+    },
+    "8g": {
+      "max_N_for_5pct": 12
+    },
+    "16g": {
+      "max_N_for_5pct": 16
+    },
+    "32g": {
+      "max_N_for_5pct": 16
+    },
+    "64g": {
+      "max_N_for_5pct": 16
+    }
+  },
+  "scenarios": [
+    {
+      "anchor_hex": "0x100000000",
+      "target_mib": 1792,
+      "big_nodes": 0,
+      "total_present_mib": 7168,
+      "spans_mib": [
+        1792,
+        2816,
+        1792,
+        1792
+      ],
+      "usable_mib": [
+        1792,
+        1792,
+        1792,
+        1792
+      ],
+      "usable_max_min": 1.0,
+      "span_max_min": 1.5714,
+      "snap_applied": false,
+      "boundary_at_anchor": false,
+      "scenario": "x86 8G PCI hole, N=4",
+      "map": "x86_8g_pci_hole",
+      "map_desc": "x86-64 8 GiB PC: present [0,3) and [4,8) GiB (PCI MMIO hole [3,4) GiB)",
+      "dram_base_hex": "0x0",
+      "N": 4,
+      "anchor_mode": "default",
+      "nodes": [
+        {
+          "node": 0,
+          "start_mib": 0,
+          "end_mib": 1792,
+          "span_mib": 1792,
+          "usable_mib": 1792,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 1,
+          "start_mib": 1792,
+          "end_mib": 4608,
+          "span_mib": 2816,
+          "usable_mib": 1792,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 2,
+          "start_mib": 4608,
+          "end_mib": 6400,
+          "span_mib": 1792,
+          "usable_mib": 1792,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 3,
+          "start_mib": 6400,
+          "end_mib": 8192,
+          "span_mib": 1792,
+          "usable_mib": 1792,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": true
+        }
+      ],
+      "cma_default_256m": {
+        "window_mib": [
+          4096,
+          4352
+        ],
+        "nodes": [
+          1
+        ],
+        "straddle": false
+      }
+    },
+    {
+      "anchor_hex": "0x100000000",
+      "target_mib": 896,
+      "big_nodes": 0,
+      "total_present_mib": 7168,
+      "spans_mib": [
+        896,
+        896,
+        896,
+        1920,
+        896,
+        896,
+        896,
+        896
+      ],
+      "usable_mib": [
+        896,
+        896,
+        896,
+        896,
+        896,
+        896,
+        896,
+        896
+      ],
+      "usable_max_min": 1.0,
+      "span_max_min": 2.1429,
+      "snap_applied": false,
+      "boundary_at_anchor": false,
+      "scenario": "x86 8G PCI hole, N=8",
+      "map": "x86_8g_pci_hole",
+      "map_desc": "x86-64 8 GiB PC: present [0,3) and [4,8) GiB (PCI MMIO hole [3,4) GiB)",
+      "dram_base_hex": "0x0",
+      "N": 8,
+      "anchor_mode": "default",
+      "nodes": [
+        {
+          "node": 0,
+          "start_mib": 0,
+          "end_mib": 896,
+          "span_mib": 896,
+          "usable_mib": 896,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 1,
+          "start_mib": 896,
+          "end_mib": 1792,
+          "span_mib": 896,
+          "usable_mib": 896,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 2,
+          "start_mib": 1792,
+          "end_mib": 2688,
+          "span_mib": 896,
+          "usable_mib": 896,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 3,
+          "start_mib": 2688,
+          "end_mib": 4608,
+          "span_mib": 1920,
+          "usable_mib": 896,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 4,
+          "start_mib": 4608,
+          "end_mib": 5504,
+          "span_mib": 896,
+          "usable_mib": 896,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 5,
+          "start_mib": 5504,
+          "end_mib": 6400,
+          "span_mib": 896,
+          "usable_mib": 896,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 6,
+          "start_mib": 6400,
+          "end_mib": 7296,
+          "span_mib": 896,
+          "usable_mib": 896,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 7,
+          "start_mib": 7296,
+          "end_mib": 8192,
+          "span_mib": 896,
+          "usable_mib": 896,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": true
+        }
+      ],
+      "cma_default_256m": {
+        "window_mib": [
+          4096,
+          4352
+        ],
+        "nodes": [
+          3
+        ],
+        "straddle": false
+      }
+    },
+    {
+      "anchor_hex": "0x100000000",
+      "target_mib": 1024,
+      "big_nodes": 0,
+      "total_present_mib": 7168,
+      "spans_mib": [
+        1024,
+        1024,
+        2048,
+        1024,
+        1024,
+        1024,
+        1024
+      ],
+      "usable_mib": [
+        1024,
+        1024,
+        1024,
+        1024,
+        1024,
+        1024,
+        1024
+      ],
+      "usable_max_min": 1.0,
+      "span_max_min": 2.0,
+      "snap_applied": true,
+      "boundary_at_anchor": true,
+      "scenario": "x86 8G PCI hole, N=7 (snap fires)",
+      "map": "x86_8g_pci_hole",
+      "map_desc": "x86-64 8 GiB PC: present [0,3) and [4,8) GiB (PCI MMIO hole [3,4) GiB)",
+      "dram_base_hex": "0x0",
+      "N": 7,
+      "anchor_mode": "default",
+      "nodes": [
+        {
+          "node": 0,
+          "start_mib": 0,
+          "end_mib": 1024,
+          "span_mib": 1024,
+          "usable_mib": 1024,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 1,
+          "start_mib": 1024,
+          "end_mib": 2048,
+          "span_mib": 1024,
+          "usable_mib": 1024,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 2,
+          "start_mib": 2048,
+          "end_mib": 4096,
+          "span_mib": 2048,
+          "usable_mib": 1024,
+          "snap_branch": true,
+          "snap_applied": true,
+          "absorb": false
+        },
+        {
+          "node": 3,
+          "start_mib": 4096,
+          "end_mib": 5120,
+          "span_mib": 1024,
+          "usable_mib": 1024,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 4,
+          "start_mib": 5120,
+          "end_mib": 6144,
+          "span_mib": 1024,
+          "usable_mib": 1024,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 5,
+          "start_mib": 6144,
+          "end_mib": 7168,
+          "span_mib": 1024,
+          "usable_mib": 1024,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 6,
+          "start_mib": 7168,
+          "end_mib": 8192,
+          "span_mib": 1024,
+          "usable_mib": 1024,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": true
+        }
+      ],
+      "cma_default_256m": {
+        "window_mib": [
+          4096,
+          4352
+        ],
+        "nodes": [
+          3
+        ],
+        "straddle": false
+      }
+    },
+    {
+      "anchor_hex": "0x100000000",
+      "target_mib": 448,
+      "big_nodes": 0,
+      "total_present_mib": 7168,
+      "spans_mib": [
+        448,
+        448,
+        448,
+        448,
+        448,
+        448,
+        1472,
+        448,
+        448,
+        448,
+        448,
+        448,
+        448,
+        448,
+        448,
+        448
+      ],
+      "usable_mib": [
+        448,
+        448,
+        448,
+        448,
+        448,
+        448,
+        448,
+        448,
+        448,
+        448,
+        448,
+        448,
+        448,
+        448,
+        448,
+        448
+      ],
+      "usable_max_min": 1.0,
+      "span_max_min": 3.2857,
+      "snap_applied": false,
+      "boundary_at_anchor": false,
+      "scenario": "x86 8G PCI hole, N=16",
+      "map": "x86_8g_pci_hole",
+      "map_desc": "x86-64 8 GiB PC: present [0,3) and [4,8) GiB (PCI MMIO hole [3,4) GiB)",
+      "dram_base_hex": "0x0",
+      "N": 16,
+      "anchor_mode": "default",
+      "nodes": [
+        {
+          "node": 0,
+          "start_mib": 0,
+          "end_mib": 448,
+          "span_mib": 448,
+          "usable_mib": 448,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 1,
+          "start_mib": 448,
+          "end_mib": 896,
+          "span_mib": 448,
+          "usable_mib": 448,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 2,
+          "start_mib": 896,
+          "end_mib": 1344,
+          "span_mib": 448,
+          "usable_mib": 448,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 3,
+          "start_mib": 1344,
+          "end_mib": 1792,
+          "span_mib": 448,
+          "usable_mib": 448,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 4,
+          "start_mib": 1792,
+          "end_mib": 2240,
+          "span_mib": 448,
+          "usable_mib": 448,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 5,
+          "start_mib": 2240,
+          "end_mib": 2688,
+          "span_mib": 448,
+          "usable_mib": 448,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 6,
+          "start_mib": 2688,
+          "end_mib": 4160,
+          "span_mib": 1472,
+          "usable_mib": 448,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 7,
+          "start_mib": 4160,
+          "end_mib": 4608,
+          "span_mib": 448,
+          "usable_mib": 448,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 8,
+          "start_mib": 4608,
+          "end_mib": 5056,
+          "span_mib": 448,
+          "usable_mib": 448,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 9,
+          "start_mib": 5056,
+          "end_mib": 5504,
+          "span_mib": 448,
+          "usable_mib": 448,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 10,
+          "start_mib": 5504,
+          "end_mib": 5952,
+          "span_mib": 448,
+          "usable_mib": 448,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 11,
+          "start_mib": 5952,
+          "end_mib": 6400,
+          "span_mib": 448,
+          "usable_mib": 448,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 12,
+          "start_mib": 6400,
+          "end_mib": 6848,
+          "span_mib": 448,
+          "usable_mib": 448,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 13,
+          "start_mib": 6848,
+          "end_mib": 7296,
+          "span_mib": 448,
+          "usable_mib": 448,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 14,
+          "start_mib": 7296,
+          "end_mib": 7744,
+          "span_mib": 448,
+          "usable_mib": 448,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 15,
+          "start_mib": 7744,
+          "end_mib": 8192,
+          "span_mib": 448,
+          "usable_mib": 448,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": true
+        }
+      ],
+      "cma_default_256m": {
+        "window_mib": [
+          4096,
+          4352
+        ],
+        "nodes": [
+          6,
+          7
+        ],
+        "straddle": true
+      }
+    },
+    {
+      "anchor_hex": "0x140000000",
+      "target_mib": 1024,
+      "big_nodes": 0,
+      "total_present_mib": 4096,
+      "spans_mib": [
+        1024,
+        1024,
+        1024,
+        1024
+      ],
+      "usable_mib": [
+        1024,
+        1024,
+        1024,
+        1024
+      ],
+      "usable_max_min": 1.0,
+      "span_max_min": 1.0,
+      "snap_applied": false,
+      "boundary_at_anchor": false,
+      "scenario": "arm64 QEMU virt 4G, N=4",
+      "map": "arm64_qemu_virt_4g",
+      "map_desc": "arm64 QEMU virt, 4 GiB DRAM at 0x4000_0000 (arch_numa anchor = base+4 GiB)",
+      "dram_base_hex": "0x40000000",
+      "N": 4,
+      "anchor_mode": "default",
+      "nodes": [
+        {
+          "node": 0,
+          "start_mib": 1024,
+          "end_mib": 2048,
+          "span_mib": 1024,
+          "usable_mib": 1024,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 1,
+          "start_mib": 2048,
+          "end_mib": 3072,
+          "span_mib": 1024,
+          "usable_mib": 1024,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 2,
+          "start_mib": 3072,
+          "end_mib": 4096,
+          "span_mib": 1024,
+          "usable_mib": 1024,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 3,
+          "start_mib": 4096,
+          "end_mib": 5120,
+          "span_mib": 1024,
+          "usable_mib": 1024,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": true
+        }
+      ],
+      "cma_default_256m": {
+        "window_mib": [
+          4096,
+          4352
+        ],
+        "nodes": [
+          3
+        ],
+        "straddle": false
+      }
+    },
+    {
+      "anchor_hex": "0x140000000",
+      "target_mib": 2048,
+      "big_nodes": 0,
+      "total_present_mib": 8192,
+      "spans_mib": [
+        2048,
+        2048,
+        2048,
+        2048
+      ],
+      "usable_mib": [
+        2048,
+        2048,
+        2048,
+        2048
+      ],
+      "usable_max_min": 1.0,
+      "span_max_min": 1.0,
+      "snap_applied": false,
+      "boundary_at_anchor": true,
+      "scenario": "arm64 QEMU virt 8G, N=4",
+      "map": "arm64_qemu_virt_8g",
+      "map_desc": "arm64 QEMU virt, 8 GiB DRAM at 0x4000_0000 (arch_numa anchor = base+4 GiB)",
+      "dram_base_hex": "0x40000000",
+      "N": 4,
+      "anchor_mode": "default",
+      "nodes": [
+        {
+          "node": 0,
+          "start_mib": 1024,
+          "end_mib": 3072,
+          "span_mib": 2048,
+          "usable_mib": 2048,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 1,
+          "start_mib": 3072,
+          "end_mib": 5120,
+          "span_mib": 2048,
+          "usable_mib": 2048,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 2,
+          "start_mib": 5120,
+          "end_mib": 7168,
+          "span_mib": 2048,
+          "usable_mib": 2048,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 3,
+          "start_mib": 7168,
+          "end_mib": 9216,
+          "span_mib": 2048,
+          "usable_mib": 2048,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": true
+        }
+      ],
+      "cma_default_256m": {
+        "window_mib": [
+          4096,
+          4352
+        ],
+        "nodes": [
+          1
+        ],
+        "straddle": false
+      }
+    },
+    {
+      "anchor_hex": "0x140000000",
+      "target_mib": 800,
+      "big_nodes": 2,
+      "total_present_mib": 4096,
+      "spans_mib": [
+        832,
+        832,
+        800,
+        800,
+        832
+      ],
+      "usable_mib": [
+        832,
+        832,
+        800,
+        800,
+        832
+      ],
+      "usable_max_min": 1.04,
+      "span_max_min": 1.04,
+      "snap_applied": false,
+      "boundary_at_anchor": false,
+      "scenario": "arm64 QEMU virt 4G, N=5",
+      "map": "arm64_qemu_virt_4g",
+      "map_desc": "arm64 QEMU virt, 4 GiB DRAM at 0x4000_0000 (arch_numa anchor = base+4 GiB)",
+      "dram_base_hex": "0x40000000",
+      "N": 5,
+      "anchor_mode": "default",
+      "nodes": [
+        {
+          "node": 0,
+          "start_mib": 1024,
+          "end_mib": 1856,
+          "span_mib": 832,
+          "usable_mib": 832,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 1,
+          "start_mib": 1856,
+          "end_mib": 2688,
+          "span_mib": 832,
+          "usable_mib": 832,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 2,
+          "start_mib": 2688,
+          "end_mib": 3488,
+          "span_mib": 800,
+          "usable_mib": 800,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 3,
+          "start_mib": 3488,
+          "end_mib": 4288,
+          "span_mib": 800,
+          "usable_mib": 800,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 4,
+          "start_mib": 4288,
+          "end_mib": 5120,
+          "span_mib": 832,
+          "usable_mib": 832,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": true
+        }
+      ],
+      "cma_default_256m": {
+        "window_mib": [
+          4096,
+          4352
+        ],
+        "nodes": [
+          3,
+          4
+        ],
+        "straddle": true
+      }
+    },
+    {
+      "anchor_hex": "0x100000000",
+      "target_mib": 2048,
+      "big_nodes": 0,
+      "total_present_mib": 8192,
+      "spans_mib": [
+        2048,
+        2048,
+        2048,
+        2048
+      ],
+      "usable_mib": [
+        2048,
+        2048,
+        2048,
+        2048
+      ],
+      "usable_max_min": 1.0,
+      "span_max_min": 1.0,
+      "snap_applied": false,
+      "boundary_at_anchor": false,
+      "scenario": "arm64 QEMU virt 8G, N=4 with x86-absolute anchor",
+      "map": "arm64_qemu_virt_8g",
+      "map_desc": "arm64 QEMU virt, 8 GiB DRAM at 0x4000_0000 (arch_numa anchor = base+4 GiB)",
+      "dram_base_hex": "0x40000000",
+      "N": 4,
+      "anchor_mode": "x86abs",
+      "nodes": [
+        {
+          "node": 0,
+          "start_mib": 1024,
+          "end_mib": 3072,
+          "span_mib": 2048,
+          "usable_mib": 2048,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 1,
+          "start_mib": 3072,
+          "end_mib": 5120,
+          "span_mib": 2048,
+          "usable_mib": 2048,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 2,
+          "start_mib": 5120,
+          "end_mib": 7168,
+          "span_mib": 2048,
+          "usable_mib": 2048,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 3,
+          "start_mib": 7168,
+          "end_mib": 9216,
+          "span_mib": 2048,
+          "usable_mib": 2048,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": true
+        }
+      ],
+      "cma_default_256m": {
+        "window_mib": [
+          4096,
+          4352
+        ],
+        "nodes": [
+          1
+        ],
+        "straddle": false
+      }
+    },
+    {
+      "anchor_hex": "0x100000000",
+      "target_mib": 256,
+      "big_nodes": 0,
+      "total_present_mib": 4096,
+      "spans_mib": [
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256
+      ],
+      "usable_mib": [
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256
+      ],
+      "usable_max_min": 1.0,
+      "span_max_min": 1.0,
+      "snap_applied": false,
+      "boundary_at_anchor": false,
+      "scenario": "x86 flat 4G, N=16",
+      "map": "x86_flat_4g",
+      "map_desc": "x86-64, DRAM base 0, 4 GiB flat",
+      "dram_base_hex": "0x0",
+      "N": 16,
+      "anchor_mode": "default",
+      "nodes": [
+        {
+          "node": 0,
+          "start_mib": 0,
+          "end_mib": 256,
+          "span_mib": 256,
+          "usable_mib": 256,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 1,
+          "start_mib": 256,
+          "end_mib": 512,
+          "span_mib": 256,
+          "usable_mib": 256,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 2,
+          "start_mib": 512,
+          "end_mib": 768,
+          "span_mib": 256,
+          "usable_mib": 256,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 3,
+          "start_mib": 768,
+          "end_mib": 1024,
+          "span_mib": 256,
+          "usable_mib": 256,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 4,
+          "start_mib": 1024,
+          "end_mib": 1280,
+          "span_mib": 256,
+          "usable_mib": 256,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 5,
+          "start_mib": 1280,
+          "end_mib": 1536,
+          "span_mib": 256,
+          "usable_mib": 256,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 6,
+          "start_mib": 1536,
+          "end_mib": 1792,
+          "span_mib": 256,
+          "usable_mib": 256,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 7,
+          "start_mib": 1792,
+          "end_mib": 2048,
+          "span_mib": 256,
+          "usable_mib": 256,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 8,
+          "start_mib": 2048,
+          "end_mib": 2304,
+          "span_mib": 256,
+          "usable_mib": 256,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 9,
+          "start_mib": 2304,
+          "end_mib": 2560,
+          "span_mib": 256,
+          "usable_mib": 256,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 10,
+          "start_mib": 2560,
+          "end_mib": 2816,
+          "span_mib": 256,
+          "usable_mib": 256,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 11,
+          "start_mib": 2816,
+          "end_mib": 3072,
+          "span_mib": 256,
+          "usable_mib": 256,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 12,
+          "start_mib": 3072,
+          "end_mib": 3328,
+          "span_mib": 256,
+          "usable_mib": 256,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 13,
+          "start_mib": 3328,
+          "end_mib": 3584,
+          "span_mib": 256,
+          "usable_mib": 256,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 14,
+          "start_mib": 3584,
+          "end_mib": 3840,
+          "span_mib": 256,
+          "usable_mib": 256,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 15,
+          "start_mib": 3840,
+          "end_mib": 4096,
+          "span_mib": 256,
+          "usable_mib": 256,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": true
+        }
+      ],
+      "cma_default_256m": {
+        "window_mib": null,
+        "nodes": null,
+        "straddle": null,
+        "note": "DRAM top < 4 GiB + 256 MiB; default cma lands below 4 GiB (not modeled)"
+      }
+    },
+    {
+      "anchor_hex": "0x100000000",
+      "target_mib": 1024,
+      "big_nodes": 0,
+      "total_present_mib": 4096,
+      "spans_mib": [
+        1024,
+        1024,
+        1024,
+        1024
+      ],
+      "usable_mib": [
+        1024,
+        1024,
+        1024,
+        1024
+      ],
+      "usable_max_min": 1.0,
+      "span_max_min": 1.0,
+      "snap_applied": false,
+      "boundary_at_anchor": false,
+      "scenario": "x86 flat 4G, N=4",
+      "map": "x86_flat_4g",
+      "map_desc": "x86-64, DRAM base 0, 4 GiB flat",
+      "dram_base_hex": "0x0",
+      "N": 4,
+      "anchor_mode": "default",
+      "nodes": [
+        {
+          "node": 0,
+          "start_mib": 0,
+          "end_mib": 1024,
+          "span_mib": 1024,
+          "usable_mib": 1024,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 1,
+          "start_mib": 1024,
+          "end_mib": 2048,
+          "span_mib": 1024,
+          "usable_mib": 1024,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 2,
+          "start_mib": 2048,
+          "end_mib": 3072,
+          "span_mib": 1024,
+          "usable_mib": 1024,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 3,
+          "start_mib": 3072,
+          "end_mib": 4096,
+          "span_mib": 1024,
+          "usable_mib": 1024,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": true
+        }
+      ],
+      "cma_default_256m": {
+        "window_mib": null,
+        "nodes": null,
+        "straddle": null,
+        "note": "DRAM top < 4 GiB + 256 MiB; default cma lands below 4 GiB (not modeled)"
+      }
+    },
+    {
+      "anchor_hex": "0x100000000",
+      "target_mib": 128,
+      "big_nodes": 1,
+      "total_present_mib": 2080,
+      "spans_mib": [
+        160,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+      ],
+      "usable_mib": [
+        160,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+      ],
+      "usable_max_min": 1.25,
+      "span_max_min": 1.25,
+      "snap_applied": false,
+      "boundary_at_anchor": false,
+      "scenario": "x86 flat 2080 MiB, N=16 (worst flat skew)",
+      "map": "x86_flat_2080m",
+      "map_desc": "x86-64 flat 2080 MiB",
+      "dram_base_hex": "0x0",
+      "N": 16,
+      "anchor_mode": "default",
+      "nodes": [
+        {
+          "node": 0,
+          "start_mib": 0,
+          "end_mib": 160,
+          "span_mib": 160,
+          "usable_mib": 160,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 1,
+          "start_mib": 160,
+          "end_mib": 288,
+          "span_mib": 128,
+          "usable_mib": 128,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 2,
+          "start_mib": 288,
+          "end_mib": 416,
+          "span_mib": 128,
+          "usable_mib": 128,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 3,
+          "start_mib": 416,
+          "end_mib": 544,
+          "span_mib": 128,
+          "usable_mib": 128,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 4,
+          "start_mib": 544,
+          "end_mib": 672,
+          "span_mib": 128,
+          "usable_mib": 128,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 5,
+          "start_mib": 672,
+          "end_mib": 800,
+          "span_mib": 128,
+          "usable_mib": 128,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 6,
+          "start_mib": 800,
+          "end_mib": 928,
+          "span_mib": 128,
+          "usable_mib": 128,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 7,
+          "start_mib": 928,
+          "end_mib": 1056,
+          "span_mib": 128,
+          "usable_mib": 128,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 8,
+          "start_mib": 1056,
+          "end_mib": 1184,
+          "span_mib": 128,
+          "usable_mib": 128,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 9,
+          "start_mib": 1184,
+          "end_mib": 1312,
+          "span_mib": 128,
+          "usable_mib": 128,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 10,
+          "start_mib": 1312,
+          "end_mib": 1440,
+          "span_mib": 128,
+          "usable_mib": 128,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 11,
+          "start_mib": 1440,
+          "end_mib": 1568,
+          "span_mib": 128,
+          "usable_mib": 128,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 12,
+          "start_mib": 1568,
+          "end_mib": 1696,
+          "span_mib": 128,
+          "usable_mib": 128,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 13,
+          "start_mib": 1696,
+          "end_mib": 1824,
+          "span_mib": 128,
+          "usable_mib": 128,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 14,
+          "start_mib": 1824,
+          "end_mib": 1952,
+          "span_mib": 128,
+          "usable_mib": 128,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 15,
+          "start_mib": 1952,
+          "end_mib": 2080,
+          "span_mib": 128,
+          "usable_mib": 128,
+          "snap_branch": true,
+          "snap_applied": false,
+          "absorb": true
+        }
+      ],
+      "cma_default_256m": {
+        "window_mib": null,
+        "nodes": null,
+        "straddle": null,
+        "note": "DRAM top < 4 GiB + 256 MiB; default cma lands below 4 GiB (not modeled)"
+      }
+    },
+    {
+      "anchor_hex": "0x100000000",
+      "target_mib": 2208,
+      "big_nodes": 3,
+      "total_present_mib": 8952,
+      "spans_mib": [
+        2240,
+        2240,
+        2240,
+        2232
+      ],
+      "usable_mib": [
+        2240,
+        2240,
+        2240,
+        2232
+      ],
+      "usable_max_min": 1.0036,
+      "span_max_min": 1.0036,
+      "snap_applied": false,
+      "boundary_at_anchor": false,
+      "scenario": "x86 flat 8952 MiB, N=4",
+      "map": "x86_flat_8952m",
+      "map_desc": "x86-64 flat 8952 MiB (fully present 2012 span)",
+      "dram_base_hex": "0x0",
+      "N": 4,
+      "anchor_mode": "default",
+      "nodes": [
+        {
+          "node": 0,
+          "start_mib": 0,
+          "end_mib": 2240,
+          "span_mib": 2240,
+          "usable_mib": 2240,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 1,
+          "start_mib": 2240,
+          "end_mib": 4480,
+          "span_mib": 2240,
+          "usable_mib": 2240,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 2,
+          "start_mib": 4480,
+          "end_mib": 6720,
+          "span_mib": 2240,
+          "usable_mib": 2240,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": false
+        },
+        {
+          "node": 3,
+          "start_mib": 6720,
+          "end_mib": 8952,
+          "span_mib": 2232,
+          "usable_mib": 2232,
+          "snap_branch": false,
+          "snap_applied": false,
+          "absorb": true
+        }
+      ],
+      "cma_default_256m": {
+        "window_mib": [
+          4096,
+          4352
+        ],
+        "nodes": [
+          1
+        ],
+        "straddle": false
+      }
+    }
+  ]
+}
