@@ -1,6 +1,6 @@
 # numa-emulation-uma
 
-**Linux `numa=fake` Revisited: Boot-Time Topology, Skew Bounds, and Placement Rules on x86 and ARM64**
+**Closed-Form Skew Bounds and DMA-Anchor Safety for Memory-Holey Linux NUMA Emulation**
 
 Geunsik Lim · Samsung Electronics · <leemgs@gmail.com>
 

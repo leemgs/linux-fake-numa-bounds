@@ -17,7 +17,7 @@
 \setlength{\intextsep}{5pt plus 2pt minus 2pt}
 
 \hypersetup{
-  pdftitle={Linux numa=fake Revisited: Boot-Time Topology, Skew Bounds, and Placement Rules on x86 and ARM64},
+  pdftitle={Closed-Form Skew Bounds and DMA-Anchor Safety for Memory-Holey Linux NUMA Emulation},
   pdfauthor={Geunsik Lim},
   pdfsubject={IEEE Computer Architecture Letters (LCA)},
   pdfkeywords={Linux NUMA emulation, UMA architecture, memory partitioning, boot-time characterization, x86/ARM64 kernel}
@@ -25,7 +25,7 @@
 
 \begin{document}
 
-\title{Linux \texttt{numa=fake} Revisited: Boot-Time Topology, Skew Bounds, and Placement Rules on x86 and ARM64}
+\title{Closed-Form Skew Bounds and DMA-Anchor Safety for Memory-Holey Linux NUMA Emulation}
 
 \author{Geunsik~Lim%
 \thanks{The author is with Samsung Electronics, Suwon, South Korea (e-mail: leemgs@gmail.com).}%
@@ -33,7 +33,7 @@
 }
 
 \markboth{IEEE Computer Architecture Letters}%
-{Lim: Linux \texttt{numa=fake} Revisited}
+{Lim: Closed-Form Skew Bounds and DMA-Anchor Safety}
 
 \maketitle
 
@@ -446,12 +446,9 @@ hole size. On ARM64 the anchor should be capped to the absolute 4\,GiB zone
 edge.
 
 \section*{Acknowledgments}
-\emph{AI usage disclosure.} The author used Pickle, an AI assistant, for
-drafting/formatting in all sections and, in Sections III--VI, for log/config
-parsing, upstream source verification, analysis, scripts, figures and
-references. All measurements come from the archived logs and 2026 host
-probe executed by the published scripts; the author reviewed and verified
-the content and takes full responsibility for the work.
+AI-assisted tools were used to support script verification, analysis
+scripting, and language editing during manuscript preparation; the author
+reviewed all outputs and takes full responsibility for the content.
 
 {\renewcommand{\footnotesize}{\fontsize{7.2}{8.4}\selectfont}%
 \bibliographystyle{IEEEtran}

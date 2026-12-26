@@ -1,6 +1,6 @@
 # IEEE CAL R4 응답 매트릭스 — `numa-emulation-uma` (tag `cal-r4`)
 
-- **대상 원고**: *Linux `numa=fake` Revisited: Boot-Time Topology, Skew Bounds, and Placement Rules on x86 and ARM64* (Geunsik Lim, Samsung Electronics)
+- **대상 원고**: *Closed-Form Skew Bounds and DMA-Anchor Safety for Memory-Holey Linux NUMA Emulation* (Geunsik Lim, Samsung Electronics)
 - **심사 기준**: `/workspace/downloads/2026-12-26-CAL/review-numa-emulation-uma-cal-r3.md` (R3, Overall 4.0 Minor Revision; W1–W5)
 - **결과물**: `paper/main.pdf` — **정확히 4쪽**, IEEEtran 2-col 10 pt, **Overfull 0**, **미해결 참조 0**, 표·그림 글자 ≥7 pt (7 pt 미만은 IEEEtran 러닝 헤더 6.97 pt뿐), 612×792 pt
 - **내보낸 PDF**: `/workspace/downloads/2026-12-26-CAL/numa-emulation-uma-cal-r4.pdf` (+ `.sha256`)

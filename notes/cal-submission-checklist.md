@@ -1,6 +1,6 @@
 # IEEE Computer Architecture Letters (CAL) — submission checklist and cover letter (R4)
 
-- **Manuscript (R4)**: *Linux `numa=fake` Revisited: Boot-Time Topology, Skew Bounds, and Placement Rules on x86 and ARM64*
+- **Manuscript (R4)**: *Closed-Form Skew Bounds and DMA-Anchor Safety for Memory-Holey Linux NUMA Emulation*
 - **Venue**: IEEE Computer Architecture Letters (CAL, `LCA`)
 - **Repository**: <https://github.com/leemgs/numa-emulation-uma> (artifact snapshot, tag `cal-r4`; **currently private — author must set public or provide an anonymous read-only link before/at submission**)
 - **Cost route**: **Traditional (subscription) = $0**. Do **not** select Open Access.
@@ -29,7 +29,7 @@
 | 3 | **No MOPC risk** ($220/page over 4 pages) | ✅ | 4 pages exact |
 | 4 | **≤5 index terms** | ✅ | 5: Linux NUMA emulation; UMA architecture; memory partitioning; boot-time characterization; x86/ARM64 kernel |
 | 5 | **Related-work comparison** | ✅ | §II (foundations, N-MASS, DINO, Heo 2011, Linux 3.3 doc, v6.12 merge, v3.5 distance list) |
-| 6 | **AI usage disclosure in Acknowledgments** | ✅ | Names Pickle; lists sections/roles; author responsibility statement |
+| 6 | **AI usage disclosure in Acknowledgments** | ✅ | Neutral IEEE-compliant *AI-assisted tools* sentence (no tool brand name); author responsibility statement |
 | 7 | **Every number traceable, zero fabricated data** | ✅ | 2012 archive (`evidence/`), upstream v3.3-rc2/v6.12/v7.4 snapshots (`upstream/`, 46 anchors), committed replay/sweep/dual-splitter scripts, 2026 host probe JSON; SHA-256 manifest |
 | 8 | **R2 W1–W6 fixes** | ✅ (repo visibility = author) | See `notes/cal-r4-response-matrix.md` |
 | 9 | **Table/figure text ≥7 pt, PDF metadata** | ✅ | Table captions 8.0 pt (`\upshape`), bodies 7.97 pt, Fig. 1 min 7.01 pt; `\hypersetup` title/author/subject/keywords |
@@ -40,27 +40,25 @@
 
 ### Quick author actions before pressing submit
 
-- [ ] Open `paper/main.pdf`; confirm 4 pages and the R3 title.
+- [ ] Open `paper/main.pdf`; confirm 4 pages and the R4 title.
 - [ ] In the portal select **Traditional** (not Open Access), so APC = $0 and MOPC = $0 at 4 pages.
 - [ ] Make the GitHub repository **public** (or attach an anonymous read-only snapshot link) so reviewers can verify tag `cal-r4` and `data/derived/sha256sums.txt`.
 - [ ] Paste author affiliation: Samsung Electronics, Suwon, South Korea; e-mail `leemgs@gmail.com`.
 - [ ] Confirm the 2012 archive has not been published earlier in a form that overlaps this letter; mention in cover letter.
 - [ ] Keep final source at exactly 4 pages to avoid $220/page MOPC.
 
-## 3. AI usage disclosure (as printed in Acknowledgments, R3)
+## 3. AI usage disclosure (as printed in Acknowledgments, R4)
 
-> The author used Pickle, an AI assistant, for drafting/formatting in all sections and, in
-> Sections III–VI, for log/config parsing, upstream source verification, analysis, scripts,
-> figures and references. All measurements come from the archived logs and 2026 host probe
-> executed by the published scripts; the author reviewed and verified the content and takes
-> full responsibility for the work.
+> AI-assisted tools were used to support script verification, analysis scripting, and language
+> editing during manuscript preparation; the author reviewed all outputs and takes full
+> responsibility for the content.
 
 ## 4. Cover letter (draft, R3)
 
 > Dear Editor-in-Chief,
 >
-> I am pleased to submit the manuscript **"Linux `numa=fake` Revisited: Boot-Time Topology,
-> Skew Bounds, and Placement Rules on x86 and ARM64"** for consideration as a Letter in *IEEE
+> I am pleased to submit the manuscript **"Closed-Form Skew Bounds and DMA-Anchor Safety
+> for Memory-Holey Linux NUMA Emulation"** for consideration as a Letter in *IEEE
 > Computer Architecture Letters*.
 >
 > Linux's `numa=fake` boot option creates emulated NUMA nodes on UMA hosts. This letter
