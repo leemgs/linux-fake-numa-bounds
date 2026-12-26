@@ -14,7 +14,7 @@
 \newtheorem{theorem}{Theorem}
 % Slightly tightened leading (2.5\%) so the 4-page CAL limit is filled to the
 % bottom of both columns on page 4 instead of leaving page-4 whitespace.
-\linespread{0.975}
+\linespread{0.965}
 \setlength{\textfloatsep}{5pt plus 2pt minus 2pt}
 \setlength{\dbltextfloatsep}{7pt plus 2pt minus 2pt}
 \setlength{\intextsep}{5pt plus 2pt minus 2pt}
@@ -32,7 +32,7 @@
 
 \author{Geunsik~Lim%
 \thanks{The author is with Samsung Electronics, Suwon, South Korea (e-mail: leemgs@gmail.com).}%
-\thanks{Artifact (evidence, upstream sources, scripts, SHA-256 manifest): \url{https://github.com/leemgs/numa-emulation-uma}, tag \texttt{cal-r5}.}%
+\thanks{Artifact (evidence, upstream sources, scripts, SHA-256 manifest): \url{https://github.com/leemgs/linux-fake-numa-bounds}, tag \texttt{cal-r6}.}%
 }
 
 \markboth{IEEE Computer Architecture Letters}%
@@ -56,7 +56,8 @@ costs at most one 32\,MiB bonus (1.25 at $S=192$\,MiB), elsewhere two; holes
 inflate span only; and a closed-form predicate is necessary and sufficient
 for the anchor snap. Archived 3.3-rc2 boots give 832/832/832/6456\,MiB spans
 on 32-bit (MemTotal 3.13\,GiB, its sub-4\,GiB present map) and
-2048/2816/2048/2040\,MiB on 64-bit; all pairs are at distance 10. Three
+2048/2816/2048/2040\,MiB on 64-bit; 32-bit 3.3-rc2 pairs are at distance 10
+(3.2.9: off-diagonal 20; 64-bit predicted). Three
 placement rules and an ARM64 anchor guard follow.
 \end{abstract}
 
@@ -74,8 +75,7 @@ lacks.
 
 Linux supplies nodes without NUMA hardware: with \texttt{CONFIG\_NUMA\_EMU}
 the boot option \texttt{numa=fake=N} splits physical memory into $N$ virtual
-nodes, documented for cpusets as a limit on memory available to a class of
-tasks~\cite{rientjes2012fakenuma}. Heo enabled 32-bit x86 emulation in
+nodes, documented for cpusets as a per-class memory limit~\cite{rientjes2012fakenuma}. Heo enabled 32-bit x86 emulation in
 2011~\cite{heo2011enable}; since Linux 6.12 the splitter is generic
 (\texttt{mm/numa\_emulation.c}, commit
 \texttt{b0c4e27c6871}~\cite{rapoport2024numaemulation}), reachable on
@@ -92,8 +92,7 @@ answers transfer across revisions and architectures (x86 vs.\ arch\_numa)?
 Each yields a falsifiable prediction H1--H4 (\S\,V).
 
 From primary evidence (v3.3-rc2 source, configs, three 2012 boot notes,
-32-bit 4/8-node sessions, a photographed console) and an executable formal
-model we contribute: (C1) a source-verified model of the x86-32/64 splitter
+4/8-node sessions, a console photo) and an executable model we contribute: (C1) a source-verified model of the x86-32/64 splitter
 and its topology; (C2) a 15-trial characterization
 on five UMA x86 machines (Table~\ref{tab:boot}, Fig.~\ref{fig:layout}) with
 a one-parameter replay and a 15{,}896-run flat sweep; (C3) a dual-splitter
@@ -214,9 +213,9 @@ Clean successes & 2/5 & 2/5 & 1/5 \\
 \emph{all eight CPUs in every node}, and distance 10 everywhere. MemTotal is
 3{,}282{,}192\,kB (3{,}205\,MiB = 3.13\,GiB): 112\,MiB below numactl's
 managed sum (3{,}317\,MB); only 3.13\,GiB of the 8952\,MiB span is usable.
-Not a 32-bit limitation: the config has
+Not a 32-bit limit: the config has
 \texttt{HIGHMEM64G}/\texttt{X86\_PAE}, \texttt{PHYS\_ADDR\_T\_64BIT},
-\texttt{DISCONTIGMEM} and \texttt{NODES\_SHIFT=4} (16 nodes), while 64-bit
+\texttt{DISCONTIGMEM} and \texttt{NODES\_SHIFT=4} (16 nodes); 64-bit
 uses \texttt{SPARSEMEM} and \texttt{MEMORY\_HOTPLUG}. With no e820 dump
 archived, the same present map still predicts the 64-bit layout: a
 single-boot memory-recognition anomaly.
@@ -238,16 +237,16 @@ Archived \texttt{numastat} snapshots show node~0 absorbing 421{,}423 of
 \texttt{local\_node} non-zero only at node~0; nodes 1--7 hold 403--560
 \texttt{numa\_hit} each, all \texttt{other\_node}). Node~1's 25{,}193
 \texttt{numa\_miss} match 25{,}200 \texttt{numa\_foreign} at node~0
-(3.15\,\% remote); the 7-event gap is a per-CPU \texttt{s8}
+(3.15\,\% remote); the 7-event gap is consistent with a per-CPU \texttt{s8}
 \texttt{vm\_stat\_diff} artifact (\texttt{mm/vmstat.c}).
 
 \section{Analysis: Closed-Form Bounds, Pathology Taxonomy, and Design Rules}
 
 \subsection{Boundary replay}
 We re-implemented \texttt{split\_nodes\_interleave()} and the distance
-transform in Python from upstream v3.3-rc2. With no raw e820 map, present
-RAM was fitted from the reported span and usable memory: one parameter $L$
-(present $[0,L)$ below 4\,GiB) reproduces the archived boundaries, 32-bit
+transform in Python from upstream v3.3-rc2. With no raw e820 map, one
+parameter $L$ (present $[0,L)$ below 4\,GiB) fits the reported span and
+usable memory and reproduces the archived boundaries, 32-bit
 832/1664/2496/8952\,MiB and 64-bit 2048/4864/6912/8952\,MiB; both layouts
 intersect at $L\in[3304,3327]$\,MiB (we use 3327). This is a one-parameter
 fit, not independent validation.
@@ -255,18 +254,19 @@ fit, not independent validation.
 \subsection{\texorpdfstring{$L\times N$}{L x N} flat sweep: a falsifiable test of the envelope}
 \textbf{H1 (flat envelope).} For a flat present map $[0,L)$ the
 splitter gives every node usable bytes in $[S,S+q]$ with skew at most
-$1+q/S$, and never fires the snap at 32\,MiB-aligned 4\,GiB. We test H1
+$1+q/S$, and never pins a node end on the anchor at 4\,GiB. We test H1
 exhaustively: $L=2$--64\,GiB in 16\,MiB steps (3{,}969 values) plus five
-off-grid anchors \{3327, 8183, 8952, 12289, 16385\}\,MiB, i.e., 3{,}974 $L$
+off-grid anchors \{3327, 8183, 8952, 12289, 16385\}\,MiB---3{,}974 $L$
 values per $N\in\{2,4,8,16\}$, 15{,}896 runs (pure grid 15{,}876). With
 target $S=32\,\mathrm{MiB}\cdot\lfloor P/(32\,\mathrm{MiB}\cdot N)\rfloor$
-every node receives $S$ or $S+32$\,MiB, so skew is bounded by
-$1+32\,\mathrm{MiB}/S$ and no run exceeds it (max
+every node receives $S$ or $S+32$\,MiB (skew
+$\le1+32\,\mathrm{MiB}/S$; no run exceeds it, max
 1.031/1.0625/1.125/1.25 for $N=2/4/8/16$ at $L=2080$\,MiB,
 $S=1024/512/256/128$\,MiB); Theorem~\ref{thm:env} proves this exactly. On
-flat maps the snap branch fires in \emph{0} of 15{,}896 runs: with
-32\,MiB-aligned ends fewer than 32\,MiB cannot remain below the anchor, so
-the 5/18/50/129 boundaries at 4\,GiB (pure grid 4/16/48/127) are not snaps.
+flat maps \texttt{snap\_applied} is \emph{0} of 15{,}896 runs: the snap
+condition holds only for the final node when $L<4$\,GiB (516 runs, 129 $L$
+values $\times$ 4 $N$; absorb clamps it to limit), so the 5/18/50/129
+boundaries at 4\,GiB (pure grid 4/16/48/127) are not snaps.
 A flat 8952\,MiB span at $N=4$ (2240/2240/2240/2232\,MiB, 1.004) contrasts
 with the archived 7.76 span ratio (usable 831/832/832/822).
 
@@ -289,26 +289,28 @@ v6.12, \texttt{mm/} v7.4); (b)
 \texttt{numa\_emu\_dma\_end()} is absolute 4\,GiB on x86 vs DRAM
 start$+$4\,GiB on arch\_numa; (c) the modern code adds the distance
 list~\cite{zijlstra2012distance} and uniform mode \texttt{numa=fake=<N>U}
-(no space; in v6.12). Both models match upstream source at 55 anchored sites
+(no space; in v6.12). Both models match upstream at 55 anchored sites
 and byte-identical snapshots, supporting H4.
 
 \begin{theorem}\label{thm:env} (usable-size envelope)
 Let $q=32$\,MiB, $P$ present bytes, $S=q\lfloor\lfloor P/N\rfloor/q\rfloor$,
 $b=\lfloor N(\lfloor P/N\rfloor-S)/q\rfloor\le N-1$,
-$\rho=P-NS-bq\in[0,q)$, $t_i=S+q$ for $i<b$ else $S$, and $u_i$ node $i$'s
+$\rho=P-NS-bq\in[0,q]$, $t_i=S+q$ for $i<b$ else $S$, and $u_i$ node $i$'s
 usable bytes. (a) $u_i\ge S$. (b) A non-final node has $u_i\le S+q$, or
-$u_i<S+2q$ if the snap extends it. (c) Flat maps: $u_i=t_i$ ($i<N-1$),
-$u_{N-1}=S+\rho$; skew $\le1+q/S$, attained (2080\,MiB, $N=16$: 160/128).
+$u_i<S+2q$ if the snap extends it. (c) Flat maps ($\rho<q$): $u_i=t_i$
+($i<N-1$), $u_{N-1}=S+\rho$; skew $\le1+q/S$, attained (2080\,MiB, $N=16$:
+160/128); at $\rho=q$ a node of $S$ is added ($N=3$, $P=128$: $4\times32$).
 (d) Holey maps with $N$ nodes: $u_{N-1}=S+\rho+\Lambda$,
 $\Lambda=\sum_{i<N-1}(t_i-u_i)\le bq$, so skew $\le1+(bq+\rho)/S$; one
-absent hole touches at most two nodes ($\Lambda\le2q$, skew $<1+3q/S$), and
+absent hole touches at most two nodes ($\Lambda\le2q$, skew $\le1+3q/S$;
+equality at $\rho=q$: $N=12$, $P=1792$, $S=128$, $1.75=1+3q/S$), and
 if it ends at the anchor $B$ ($H_0,B$ 32\,MiB aligned) the snap heals the
-second loss ($\Lambda\le q$, skew $\le1+(q+\rho)/S<1+2q/S$).
+second loss ($\Lambda\le q$, skew $\le1+(q+\rho)/S\le1+2q/S$).
 \emph{Proof sketch.} A node leaves the loop at the first $q$-grid point with
 present $\ge S$ (the snap only adds; absorb gives $u^*+r\ge S$; a capped
-loop with $u<S$ would have been absorbed by the previous node).
-A step and the snap each add $<q$; flat ends are $q$-aligned so $[B-q,B)$
-holds no end. Summing $u_i=P$ gives (d): only big nodes fall short, and one
+node with $u<S$ was absorbed by the previous node).
+A step and the snap each add $<q$; flat non-final ends are $q$-aligned so
+$[B-q,B)$ holds none. Summing $u_i=P$ gives (d): only big nodes fall short, and one
 hole touches only the node ending inside it and the node crossing it
 ($H_1=B$: the snap moves the first to $B$). Verified on the five map families
 (0 violations); 107 of 12{,}000 random multi-hole maps deviate in node
@@ -320,7 +322,8 @@ count.
 $B=4$\,GiB; ARM64 QEMU virt (DRAM base 0x4000\_0000, 4/8\,GiB) $B=$ DRAM
 start$+4$\,GiB $=5$\,GiB vs.\ the real 4\,GiB ZONE\_DMA32 limit. ``x86 8G
 hole'': $[0,3)\cup[4,8)$\,GiB. Ratios = max/min over nodes (span, usable).
-snap: branch fired, node end pinned on $B$; ``unreach.'': $B$ at/above DRAM
+snap: applied (branch fired, end pinned on $B$; at $X=16$\,MiB one more
+firing is absorbed to limit); ``unreach.'': $B$ at/above DRAM
 top. cma: nodes in the \texttt{cma=256M} window $[4,4.25)$\,GiB (x86
 bottom-up default); ``6/7'' straddles (activation fails).}
 \label{tab:dual}
@@ -355,13 +358,16 @@ nodes (4$\,\times$\,1792\,MiB) but spans 1792/2816/1792/1792
 ($[0,3)\cup[4,4+X)$\,GiB) usable max/min is $\le$1.25---at $X=496$, $S=192$:
 224$\,\times$\,13, 192, 224, 240 ($\Lambda=q$)---while span reaches
 6.42$\,\times$ ($X=16$); 464/661/713/707 runs exceed the flat bound for
-$N=2/4/8/16$; H2's bound (skew $<1+3q/S$) holds in every run.
-\textbf{H3 (snap predicate):} the snap fires iff present in
-$[\mathit{end},B)<q$. \emph{(2) Snap.} H3 holds on flat maps (0/15{,}896);
-with one hole $[H_0,B)$ it predicts firing iff
+$N=2/4/8/16$; H2's bound (skew $\le1+3q/S$) holds in every run.
+\textbf{H3 (snap predicate):} the snap branch fires iff present in
+$[\mathit{end},B)<q$ and pins $B$ only if $B\le\mathit{limit}$.
+\emph{(2) Snap.} On flat maps it is true only for the final node
+when $L<4$\,GiB (516/15{,}896 runs; absorb clamps) and pins nothing
+(\texttt{snap\_applied} 0/15{,}896); with one hole $[H_0,B)$ it predicts firing iff
 $\mathit{end}\in(H_0-q,B)$. In the PCI family it fires 7/25/77/151 times
-($N=2/4/8/16$), always at $\mathit{end}=3072$\,MiB---1\,GiB below $B$, the
-hole edge ($N=7$: node~2 $[2048,4096)$, $S=1024$)---pinning 6/24/76/150
+($N=2/4/8/16$), at $\mathit{end}=3072$ (hole edge) or 3104\,MiB (one
+32\,MiB step in; 3072/3104 counts 5/2, 19/6, 63/14, 151/0)---1\,GiB below
+$B$ ($N=7$: node~2 $[2048,4096)$, $S=1024$)---pinning 6/24/76/150
 ($X=16$ absorbs past $B$); the predicate matches the branch on all 75{,}776
 node decisions. \emph{(3) Anchor.} On QEMU virt (base
 0x4000\_0000) the arch\_numa anchor is 0x1\_4000\_0000 (5\,GiB): with
@@ -386,7 +392,7 @@ $N\le P/(1920\,\mathrm{MiB})$ for an arbitrary single hole
 size), not span. \textbf{R2 (anchor):} $B=$4\,GiB on x86 or DRAM
 start$+$4\,GiB on arch\_numa; by H3 the snap pins a node end at $B$ only
 with a hole $[H_0,B)$ and $\mathit{end}\in(H_0-32\,\mathrm{MiB},B)$, never
-on flat maps; keep $\ge$32\,MiB of \emph{present} memory between every node
+pins on flat maps; keep $\ge$32\,MiB of \emph{present} memory between every node
 end and $B$. \textbf{R3
 (straddle):} keep CMA and fixed reserved windows inside one node (flat map:
 align the base to a multiple of $S$, require $s\le S$; random risk $s/S$).
@@ -409,7 +415,7 @@ starts bottom-up at absolute 4\,GiB, while arm64's
 ($\le$4\,GiB) fails that start and allocates top-down below the DMA limit.
 
 \subsection{Modern architecture contrast and a 2026 host check}
-Linux v6.12 (commits dated 2024-08-07) carries the generic path: \texttt{b0c4e27c6871} moved the splitter to
+Linux v6.12 (commit author dates 2024-08-07) carries the generic path: \texttt{b0c4e27c6871} moved the splitter to
 \texttt{mm/numa\_emulation.c}, \texttt{87482708210f} added
 \texttt{numa\_memblks} and \texttt{767507654c22} switched arch\_numa over.
 \texttt{CONFIG\_NUMA\_EMU} needs \texttt{NUMA\_MEMBLKS}; via
@@ -420,8 +426,8 @@ superseding the 2024 proposals~\cite{wang2024numa,canal2024numa}. Since v3.5,
 commit \texttt{94c0dd3278dd} adds explicit distances
 \texttt{numa=fake=N:d1,d2,\ldots} (still parsed in
 v6.12/v7.4)~\cite{zijlstra2012distance,linux612}, modelling CXL-like tiers
-at node-pair granularity (no bandwidth or HMAT). v7.4 adds the v6.14 pxm-map
-remap (\texttt{63db8170bf34}) and the
+at node-pair granularity (no bandwidth or HMAT). v7.4 carries the v6.14 pxm-map
+remap (\texttt{63db8170bf34}) and adds the
 uniform-mode under-allocation fix (\texttt{3a3fc1dfd6a9});
 \texttt{cxl\_test}~\cite{cxltest} emulates in-kernel CXL transport.
 
@@ -453,17 +459,17 @@ v6.12/v7.4 claims are source-derived, unmeasured. \emph{Statistical:}
 (P1) capacity bounds \emph{usable} bytes, not span---size containers by
 usable bytes and choose $N$ by R1; (P2) anchor to the real zone edge, not a
 relative DRAM offset (one $\min()$ fixes ARM64); (P3) a CMA window crossing
-a node boundary fails with probability $s/S$. These extend to any
-node-partitioning policy.
+a node boundary fails with probability $s/S$. These may extend to other
+node-partitioning policies.
 
 A 6.12+ QEMU boot (x86-64 with \texttt{CONFIG\_NUMA\_EMU=y}; arm64
 \texttt{virt} with \texttt{GENERIC\_ARCH\_NUMA}=y) needs no arch patch and
 should reproduce the model; measurements are left to follow-up work. Provenance: every number comes from the archived logs,
 upstream v3.3-rc2/v6.12/v7.4 sources, or the committed pipeline; the 64-bit
 boundaries are transcribed from \texttt{numa-64bit-success-node-4.jpg}
-(\texttt{deeeb44c\ldots4fdfb8ed}). The artifact (tag \texttt{cal-r5}) holds
-32 upstream snapshots, 55 source-anchored checks, models, sweep, figures and
-manifest.
+(\texttt{deeeb44c\ldots4fdfb8ed}). The artifact (tag \texttt{cal-r6}) holds
+31 upstream files (32 hashed with metadata), 55 source-anchored checks,
+models, sweep, figures and manifest.
 
 \section{Conclusion}
 Linux's \texttt{numa=fake} turns a UMA machine into memory-only nodes; the
@@ -474,9 +480,10 @@ to the absolute 4\,GiB zone edge. These closed-form results turn a
 configuration option into a characterized allocation policy.
 
 \section*{Acknowledgments}
-AI-assisted tools were used to support script verification, analysis
-scripting, and language editing during manuscript preparation; the author
-reviewed all outputs and takes full responsibility for the content.
+A large-language-model-based AI assistant was used to support analysis-script
+verification, table and figure formatting, and language editing across
+Sections I--VI; the author reviewed all code, data, and outputs and takes
+full responsibility for the content.
 
 {\renewcommand{\footnotesize}{\fontsize{7.2}{8.4}\selectfont}%
 \bibliographystyle{IEEEtran}

@@ -1,11 +1,11 @@
-# numa-emulation-uma
+# linux-fake-numa-bounds
 
 **Closed-Form Skew Bounds and DMA-Anchor Safety for Memory-Holey Linux NUMA Emulation**
 
 Geunsik Lim · Samsung Electronics · <leemgs@gmail.com>
 
 Artifact snapshot for a 4-page IEEE Computer Architecture Letters (CAL) manuscript
-(tag `cal-r5`). It contains the archived 2012 boot evidence, verbatim upstream
+(tag `cal-r5`; current revision `cal-r6`). It contains the archived 2012 boot evidence, verbatim upstream
 Linux source snapshots (v3.3-rc2, v6.12, v7.4) with an anchor-check script, the
 replay of the v3.3-rc2 x86 splitter, the analytical `L × N` sweep, a dual-splitter
 model of the legacy v3.3-rc2 splitter and the generic `mm/numa_emulation.c`
@@ -58,11 +58,11 @@ notes/                         CAL checklists, R2/R3 response matrices, cover le
 | 32-bit 3.2.9 AMD 5600+ | 8 nodes of 511–512 MiB, two CPUs per node, distance matrix 10/20; MemTotal 4,117,504 kB |
 | 3.3-rc2 distance matrix | all 10 (distance transform maps every emulated node to the single physical node) |
 | Fitted replay | **one fitted parameter** L ∈ [3304, 3327] MiB (used 3327 MiB) reproduces 6 interior boundaries + shared span end. 32-bit alone fits [3296, 3359] MiB; 64-bit alone fits [3304, 3327] MiB. L=3303 breaks the 64-bit n2 boundary (2016 vs 2048); L=3328 breaks n1 (2784 vs 2816) |
-| Flat sweep | `[0,L)` flat only (no e820 holes, reserved, hotplug), L=2–64 GiB in 16 MiB steps **plus five off-grid anchors {3327, 8183, 8952, 12289, 16385} MiB** = 3,974 L per N, **15,896 runs** (pure 16 MiB grid would be 15,876). All pairs distance 10. Usable skew ≤ 1+32 MiB/S (max 1.031/1.0625/1.125/1.25 for N=2/4/8/16 at L=2080 MiB; worst Gini 0.0077/0.0152/0.0294/0.0556). **Snap branch fires 0/15,896** on flat maps (5/18/50/129 = boundaries coinciding with 4 GiB, not snaps). Big-node runs 1,987/2,979/3,475/3,723. Flat 8952 MiB N=4 → 2240/2240/2240/2232 MiB (1.004) vs archived span ratio 7.76 |
+| Flat sweep | `[0,L)` flat only (no e820 holes, reserved, hotplug), L=2–64 GiB in 16 MiB steps **plus five off-grid anchors {3327, 8183, 8952, 12289, 16385} MiB** = 3,974 L per N, **15,896 runs** (pure 16 MiB grid would be 15,876). All pairs distance 10. Usable skew ≤ 1+32 MiB/S (max 1.031/1.0625/1.125/1.25 for N=2/4/8/16 at L=2080 MiB; worst Gini 0.0077/0.0152/0.0294/0.0556). **Snap pin applied 0/15,896** on flat maps (`snap_applied`; the snap branch condition holds only for the final node when L < 4 GiB, 516 runs = 129 L values x 4 N, and absorb clamps it to limit; 5/18/50/129 = boundaries coinciding with 4 GiB, not snaps). Big-node runs 1,987/2,979/3,475/3,723. Flat 8952 MiB N=4 → 2240/2240/2240/2232 MiB (1.004) vs archived span ratio 7.76 |
 | Dual-splitter model | legacy v3.3-rc2 x86 splitter vs generic v6.12/v7.4 `mm/numa_emulation.c` (one body): x86 anchor `PFN_PHYS(MAX_DMA32_PFN)` = absolute 4 GiB; arch_numa anchor `memblock_start_of_DRAM()+SZ_4G` (5 GiB for DRAM base 0x4000_0000). Cross-checks: modern x86 model reproduces all 15,896 legacy flat layouts; arch_numa likewise in relative addresses |
 | Pathologies (Table II of the letter) | x86 8 GiB PC map with PCI hole [3,4): N=4 usable 1.00 but span 1.57×; N=8 span 2.14×; N=7 snap; N=16 spans 3.29× and the default 256 MiB `cma=` window above 4 GiB straddles nodes **6/7** (CMA activation fails at a node boundary). Hole sweep (2,048 sizes, X=16–32768 MiB): usable ≤1.25, span up to 6.42×; snap fires 6/24/76/150. QEMU virt 4 GiB: anchor 5 GiB = DRAM top (unreachable); 8 GiB: 4×2048 MiB. Flat-map random CMA straddle probability s/S (256 MiB: 12.5/25/50/100 % for N=2/4/8/16 on 4 GiB) |
 | Placement rules (in the letter) | R1 choose N ≤ P/(640 MiB) for ≤5 % usable skew and size containers by usable bytes; R2 anchor B = 4 GiB (x86) or DRAM start + 4 GiB (arch_numa), keep node ends ≥32 MiB from B; R3 keep CMA/reserved windows inside one node (align to S; straddle risk s/S) |
-| Modern kernel | v6.12 merged generic path: `b0c4e27c6871`, `87482708210f`, `767507654c22`; `CONFIG_NUMA_EMU` depends on `NUMA_MEMBLKS`; reachable on ARM64/RISC-V via `GENERIC_ARCH_NUMA`; v3.5 commit `94c0dd3278dd` adds `numa=fake=N:d1,d2,...` distance lists; v7.4 adds v6.14's pxm-map remap (`63db8170bf34`) and `numa=fake=N U` |
+| Modern kernel | v6.12 merged generic path: `b0c4e27c6871`, `87482708210f`, `767507654c22`; `CONFIG_NUMA_EMU` depends on `NUMA_MEMBLKS`; reachable on ARM64/RISC-V via `GENERIC_ARCH_NUMA`; v3.5 commit `94c0dd3278dd` adds `numa=fake=N:d1,d2,...` distance lists; v7.4 carries the v6.14 pxm-map remap (`63db8170bf34`) and adds the uniform-mode under-allocation fix (`3a3fc1dfd6a9`) |
 | 2026 host check | Linux 6.12.123 x86-64 guest, 4 vCPU AMD EPYC 9R14, MemTotal 3,840 MiB, `Mems_allowed_list=0`, no `/sys/devices/system/node`, `CONFIG_NUMA_EMU` not set, `CONFIG_CMA` not set; first-touch 2.90/2.78/2.73 µs per 4 KiB page (16/64/256 MiB), stream read 30.5/22.7/23.8 GB/s; **single-node only** |
 
 ## Reproduction — one command
@@ -129,7 +129,7 @@ Target: IEEE Computer Architecture Letters (CAL, `LCA`), **Traditional (subscrip
 (do not select Open Access; 2026 hybrid OA APC is $2,800). Submitted letters must be **4 pages or
 fewer including all figures, tables, and references**; submissions exceeding this are returned
 without review. Mandatory Overlength Page Charges are **$220/page** for accepted final layouts
-exceeding 4 pages. The compiled `paper/main.pdf` is **4 pages exact** (`cal-r5`): R4 fixed the
+exceeding 4 pages. The compiled `paper/main.pdf` is **4 pages exact** (`cal-r6`): R6 fixes all five points of the R5 blind review (W1 snap ends 3072/3104 MiB; W2 Theorem 1 rho in [0,q] and <= bounds; W3 snap_applied vs branch wording; W4 IEEE PSB 8.2.1.B.10 acknowledgment naming AI type, role and Sections I--VI; W5 URL/abstract/Table II caption/v7.4/31+metadata wording). R5: R4 fixed the
 R3 review's W1--W5 and added Theorem 1 (closed-form usable-size envelope), the exact snap
 predicate and the ARM64 anchor/CMA guard; R5 reframes the letter in research prose (research
 questions RQ1--RQ3, falsifiable hypotheses H1--H4, validity/threats analysis, generalized
@@ -137,7 +137,7 @@ implications P1--P3) and fills both page-4 columns (left 100 %, right 94.9 % of 
 text height, Overfull 0, unresolved 0) by tightening leading by 2.5 % (`\linespread{0.975}`)
 and compressing prose; every number from R4 is retained (only added: the 75,776-node
 snap-predicate check). See `notes/cal-submission-checklist.md` for policy links and
-the cover-letter draft, `notes/cal-r5-response-matrix.md` for the R5 revision record,
+the cover-letter draft, `notes/cal-r6-response-matrix.md` for the R6 revision record, `notes/cal-r5-response-matrix.md` for R5,
 `notes/cal-r4-response-matrix.md` for the point-by-point response to the R3 blind review,
 and `notes/cal-r3-response-matrix.md` for R2.
 

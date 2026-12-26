@@ -2,7 +2,7 @@
 
 - **Manuscript (R5)**: *Closed-Form Skew Bounds and DMA-Anchor Safety for Memory-Holey Linux NUMA Emulation*
 - **Venue**: IEEE Computer Architecture Letters (CAL, `LCA`)
-- **Repository**: <https://github.com/leemgs/numa-emulation-uma> (artifact snapshot, tag `cal-r5`; **public** as of 2026-12-26)
+- **Repository**: <https://github.com/leemgs/linux-fake-numa-bounds> (artifact snapshot, tag `cal-r6`; **public** as of 2026-12-26)
 - **Cost route**: **Traditional (subscription) = $0**. Do **not** select Open Access.
 - **Status**: prepared locally on 2026-12-26. **Not submitted.** The IEEE Author Portal submission is the author's action (not performed by the assistant).
 - **Prior rounds**: R3 blind review (Overall 4.0, Minor Revision) → `notes/cal-r4-response-matrix.md`; R4 accepted after title/acknowledgment retitle → R5 reframes into research prose and fills page 4 (`notes/cal-r5-response-matrix.md`).
@@ -35,7 +35,7 @@
 | 9 | **Table/figure text ≥7 pt, PDF metadata** | ✅ | Table captions 8.0 pt (`\upshape`), bodies 7.97 pt, Fig. 1 min 7.01 pt (PDF span check; only IEEEtran running header is 6.97 pt); `\hypersetup` title/author/subject/keywords |
 | 9b | **Page-4 fill (R5)** | ✅ | p.4 left 100 %, right 94.9 % of 693-pt text height (bottom 712.9 pt); 4 pages exact; `\linespread{0.975}` |
 | 10 | **Broken URLs fixed** | ✅ | refs [3] and [13] (old [10]) return HTTP 200 (checked 2026-12-26) |
-| 11 | **Artifact public at submission** | ✅ | Repo public; letter cites tag `cal-r5` |
+| 11 | **Artifact public at submission** | ✅ | Repo public; letter cites tag `cal-r6` |
 | 12 | **Not under concurrent submission / overlap check** | ⬜ author confirm | 2012 archive only; no overlap with other in-prep letters |
 | 13 | **Submit via IEEE Author Portal** | ⬜ author action | Upload PDF + source as requested; paste title/abstract/5 keywords; verify ORCID/affiliation |
 
@@ -43,7 +43,7 @@
 
 - [ ] Open `paper/main.pdf`; confirm 4 pages and the title.
 - [ ] In the portal select **Traditional** (not Open Access), so APC = $0 and MOPC = $0 at 4 pages.
-- [x] GitHub repository is **public**; reviewers can verify tag `cal-r5` and `data/derived/sha256sums.txt`.
+- [x] GitHub repository is **public**; reviewers can verify tag `cal-r6` and `data/derived/sha256sums.txt`.
 - [ ] Paste author affiliation: Samsung Electronics, Suwon, South Korea; e-mail `leemgs@gmail.com`.
 - [ ] Confirm the 2012 archive has not been published earlier in a form that overlaps this letter; mention in cover letter.
 - [ ] Keep final source at exactly 4 pages to avoid $220/page MOPC.
@@ -77,8 +77,8 @@
 > is exactly 4 pages including figures, tables, and references, and uses the Traditional
 > (subscription) route.
 >
-> The artifact snapshot is available at <https://github.com/leemgs/numa-emulation-uma>
-> (tag `cal-r5`: evidence, upstream source snapshots with anchor checks, replay, sweep and
+> The artifact snapshot is available at <https://github.com/leemgs/linux-fake-numa-bounds>
+> (tag `cal-r6`: evidence, upstream source snapshots with anchor checks, replay, sweep and
 > dual-splitter scripts, derived data, figures, and SHA-256 manifest). The work is not under
 > review elsewhere, and the 2012 archive has not been published in a form that overlaps this
 > letter.
