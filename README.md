@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/repo-logo.svg" alt="linux-fake-numa-bounds logo" width="100%">
+</p>
+
 # linux-fake-numa-bounds
 
 **Closed-Form Skew Bounds and DMA-Anchor Safety for Memory-Holey Linux NUMA Emulation**
