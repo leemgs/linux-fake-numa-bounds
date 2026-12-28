@@ -341,6 +341,22 @@ SCREENSHOT_64BIT_TRANSCRIPTION = {
 }
 
 
+def recorded_screenshot_hash(name: str, transcripts: Path) -> str | None:
+    """Return the SHA-256 recorded for image `name` in screenshot_transcripts.md."""
+    if not transcripts.exists():
+        return None
+    section = None
+    for line in transcripts.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"^##\s+\d+\.\s+`([^`]+)`", line)
+        if m:
+            section = m.group(1)
+            continue
+        m = re.match(r"^- SHA-256:\s+`([0-9a-f]{64})`", line)
+        if m and section == name:
+            return m.group(1)
+    return None
+
+
 def add_screenshot_hash() -> None:
     candidates = [
         Path("/workspace/downloads/esl-numa-src/numa-screenshot/numa-64bit-success-node-4.jpg"),
@@ -350,7 +366,12 @@ def add_screenshot_hash() -> None:
             SCREENSHOT_64BIT_TRANSCRIPTION["source_image_sha256"] = hashlib.sha256(
                 p.read_bytes()
             ).hexdigest()
-            break
+            return
+    # The image is not redistributed; keep the hash recorded in the committed
+    # transcript instead of overwriting it with null on other machines.
+    SCREENSHOT_64BIT_TRANSCRIPTION["source_image_sha256"] = recorded_screenshot_hash(
+        SCREENSHOT_64BIT_TRANSCRIPTION["source_image"], OUT / "screenshot_transcripts.md"
+    )
 
 
 # ---------------------------------------------------------------------------
