@@ -45,10 +45,12 @@ scripts/
   host_config.py               2026 host kernel config snapshot (CONFIG_NUMA_EMU unset)
   make_figures.py              figures/fig1_node_layout.* and fig2_allocation_skew.*
   compile_paper.sh             pdflatex + bibtex + pdflatex x2 + 4-page check
+  test_parse_evidence.py       unit tests for parse_evidence.py helpers
 data/derived/                  generated CSV/JSON summaries + SHA-256 manifest + screenshot transcripts
 figures/                       vector PDF (+PNG preview) figures; all figure/table text >= 7 pt
 paper/                         main.tex, references.bib, main.pdf (4 pages exact)
-notes/                         CAL checklists, R2/R3 response matrices, cover letter draft
+notes/                         CAL/ESL checklists, R2–R6 response matrices, cover letter draft
+Makefile                       one-command pipeline (see below)
 ```
 
 ## Key results (all from the archived evidence, upstream source, or committed scripts)
@@ -73,8 +75,10 @@ notes/                         CAL checklists, R2/R3 response matrices, cover le
 
 Requirements: Python 3.10+ with `numpy`, `matplotlib`, `pandas` (see `requirements.txt`),
 and a TeX installation providing `IEEEtran.cls`, `booktabs`, `tabularx`, `microtype`,
-`hyperref` (TinyTeX works; `scripts/compile_paper.sh` adds `/workspace/.TinyTeX/bin/...`
-to PATH when present).
+`hyperref` (TinyTeX works; `scripts/compile_paper.sh` adds `$HOME/.TinyTeX/bin/x86_64-linux`
+or `/workspace/.TinyTeX/bin/x86_64-linux` to PATH when `pdflatex` is not found). The
+page-count and `??` check in `compile_paper.sh` uses `pymupdf` and is skipped when it is
+not installed.
 
 ```bash
 make all
@@ -94,6 +98,21 @@ python3 scripts/make_figures.py          # -> figures/fig1_node_layout.*, fig2_a
 # sha256 manifest over evidence scripts data/derived figures upstream -> data/derived/sha256sums.txt
 bash scripts/compile_paper.sh            # -> paper/main.pdf (fails if >4 pages or unresolved '??'/'[?]')
 ```
+
+Individual targets: `make verify`, `make parse`, `make model`, `make sweep`,
+`make dualsplit`, `make host`, `make figures`, `make manifest`, `make paper`, and
+`make clean` (removes LaTeX build files and page previews in `paper/`).
+
+Tests:
+
+```bash
+python3 -m unittest discover -s scripts -p 'test_*.py'
+```
+
+`scripts/verify_upstream.py` (55 anchor checks) is the main consistency check of the
+source claims; `make manifest` must be re-run after any change under `evidence/`,
+`scripts/`, `data/derived/`, `figures/` or `upstream/` so that
+`data/derived/sha256sums.txt` stays current.
 
 Notes on `host_probe.py`: it measures this machine only. `make all` therefore
 regenerates `data/derived/host_probe.json` for the machine on which it is run;
