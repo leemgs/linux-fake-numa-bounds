@@ -109,6 +109,8 @@ Tests:
 python3 -m unittest discover -s scripts -p 'test_*.py'
 ```
 
+The parser tests cover screenshot-hash recovery and sparse or out-of-order NUMA node IDs.
+
 `scripts/verify_upstream.py` (55 anchor checks) is the main consistency check of the
 source claims; `make manifest` must be re-run after any change under `evidence/`,
 `scripts/`, `data/derived/`, `figures/` or `upstream/` so that

@@ -37,5 +37,31 @@ class RecordedScreenshotHash(unittest.TestCase):
         self.assertIsNotNone(pe.SCREENSHOT_64BIT_TRANSCRIPTION["source_image_sha256"])
 
 
+class NumactlNodeIdentifiers(unittest.TestCase):
+    def test_sparse_nodes(self):
+        hw = pe.parse_numactl(
+            "node 2 cpus: 0 1\n"
+            "node 2 size: 512 MB\n"
+            "node 2 free: 300 MB\n"
+            "node 5 cpus: 2\n"
+            "node 5 size: 1024 MB\n"
+            "node 5 free: 600 MB\n"
+        )
+        self.assertEqual(hw["nodes"], [
+            {"id": 2, "cpus": ["0", "1"], "size_mb": 512, "free_mb": 300},
+            {"id": 5, "cpus": ["2"], "size_mb": 1024, "free_mb": 600},
+        ])
+
+    def test_out_of_order_node_ids(self):
+        hw = pe.parse_numactl(
+            "node 1 cpus: 1\nnode 0 cpus: 0\n"
+            "node 0 size: 256 MB\nnode 1 free: 128 MB\n"
+        )
+        self.assertEqual(hw["nodes"], [
+            {"id": 1, "cpus": ["1"], "free_mb": 128},
+            {"id": 0, "cpus": ["0"], "size_mb": 256},
+        ])
+
+
 if __name__ == "__main__":
     unittest.main()

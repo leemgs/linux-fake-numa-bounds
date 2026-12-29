@@ -183,20 +183,21 @@ def config_compare() -> list[dict]:
 # ---------------------------------------------------------------------------
 def parse_numactl(text: str) -> dict:
     hw = {"nodes": [], "distances": {}}
-    cur = None
+    nodes_by_id: dict[int, dict] = {}
     for line in text.splitlines():
         m = re.match(r"^node\s+(\d+)\s+cpus:\s*(.*)$", line)
         if m:
             cur = {"id": int(m.group(1)), "cpus": m.group(2).split()}
             hw["nodes"].append(cur)
+            nodes_by_id[cur["id"]] = cur
             continue
         m = re.match(r"^node\s+(\d+)\s+size:\s*(\d+)\s*MB\s*$", line)
         if m:
-            hw["nodes"][int(m.group(1))]["size_mb"] = int(m.group(2))
+            nodes_by_id[int(m.group(1))]["size_mb"] = int(m.group(2))
             continue
         m = re.match(r"^node\s+(\d+)\s+free:\s*(\d+)\s*MB\s*$", line)
         if m:
-            hw["nodes"][int(m.group(1))]["free_mb"] = int(m.group(2))
+            nodes_by_id[int(m.group(1))]["free_mb"] = int(m.group(2))
             continue
         m = re.match(r"^\s*(\d+):\s+((?:\d+\s+)+)$", line)
         if m:
