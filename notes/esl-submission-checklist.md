@@ -19,7 +19,7 @@
 | 4 | **Qualitative and/or quantitative comparison with closely related prior work** | ✅ | Section II + Table I (Bligh 2004, Kleen 2004, Lameter 2006, Majó & Gross 2011, Blagodurov et al. 2011 ATC/OLS, Heo 2011, Rientjes Linux doc, Corbet 2012) |
 | 5 | **Acknowledgments include AI-usage disclosure** (tool names + exact roles) | ✅ | Acknowledgments, final section of `main.tex` |
 | 6 | Strict research ethics: no fabricated numbers / experiments / citations | ✅ | Every number traceable to `evidence/` (2012 archive), the archived Linux 3.3 source snapshot, or `data/derived/host_probe.json` (2026 host check); no ARM performance claim is made |
-| 7 | Single-anonymous review; author affiliation public in `leemgs.github.io` | ✅ | Samsung Electronics, Suwon, South Korea; leemgs@gmail.com |
+| 7 | Single-anonymous review; author affiliation as on the manuscript title page | ✅ | Sungkyunkwan University, Suwon, Republic of Korea; leemgs@g.skku.edu |
 | 8 | Not under concurrent submission; no overlap with the author's other in-prep letters | ✅ (to confirm at submission) | This letter uses the 2012 `03-study/study-numa-on-embedded-arm` archive only |
 | 9 | Video Graphical Abstract (video + caption ≤ 1,800 chars + overlay image) | ⬜ not required initially; **required at Minor Revision** | plan below |
 | 10 | Submit through IEEE Author Portal | ⬜ **author action** | — |
@@ -110,8 +110,8 @@
 >
 > Sincerely,
 > Geunsik Lim
-> Samsung Electronics, Suwon, South Korea
-> leemgs@gmail.com
+> Sungkyunkwan University, Suwon, Republic of Korea
+> leemgs@g.skku.edu
 
 ## 5. Minor-revision plan: Video Graphical Abstract
 
