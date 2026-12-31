@@ -6,7 +6,7 @@
 
 **Closed-Form Skew Bounds and DMA-Anchor Safety for Memory-Holey Linux NUMA Emulation**
 
-Geunsik Lim · Samsung Electronics · <leemgs@gmail.com>
+Geunsik Lim · Sungkyunkwan University · <leemgs@g.skku.edu>
 
 Artifact snapshot for a 4-page IEEE Computer Architecture Letters (CAL) manuscript
 (tag `cal-r5`; current revision `cal-r6`). It contains the archived 2012 boot evidence, verbatim upstream

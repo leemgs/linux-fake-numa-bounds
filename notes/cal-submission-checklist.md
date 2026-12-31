@@ -44,7 +44,7 @@
 - [ ] Open `paper/main.pdf`; confirm 4 pages and the title.
 - [ ] In the portal select **Traditional** (not Open Access), so APC = $0 and MOPC = $0 at 4 pages.
 - [x] GitHub repository is **public**; reviewers can verify tag `cal-r6` and `data/derived/sha256sums.txt`.
-- [ ] Paste author affiliation: Samsung Electronics, Suwon, South Korea; e-mail `leemgs@gmail.com`.
+- [ ] Paste author affiliation: Sungkyunkwan University, Suwon, Republic of Korea; e-mail `leemgs@g.skku.edu`.
 - [ ] Confirm the 2012 archive has not been published earlier in a form that overlaps this letter; mention in cover letter.
 - [ ] Keep final source at exactly 4 pages to avoid $220/page MOPC.
 
@@ -87,5 +87,5 @@
 >
 > Sincerely,
 > Geunsik Lim
-> Samsung Electronics, Suwon, South Korea
-> leemgs@gmail.com
+> Sungkyunkwan University, Suwon, Republic of Korea
+> leemgs@g.skku.edu
