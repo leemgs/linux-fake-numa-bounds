@@ -8,6 +8,8 @@
 
 Geunsik Lim · Sungkyunkwan University · <leemgs@g.skku.edu>
 
+📊 **Visual guide:** [docs/README.md](docs/README.md) — boot-evidence dashboard, splitter replay, flat-sweep bounds and PCI-hole pathology figures.
+
 Artifact snapshot for a 4-page IEEE Computer Architecture Letters (CAL) manuscript
 (tag `cal-r5`; current revision `cal-r6`). It contains the archived 2012 boot evidence, verbatim upstream
 Linux source snapshots (v3.3-rc2, v6.12, v7.4) with an anchor-check script, the
